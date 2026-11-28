@@ -35,7 +35,6 @@ header.bar{position:sticky;top:0;z-index:20;background:var(--head);color:#fff;di
 .who{font-size:.85rem;opacity:.75;margin-right:6px}
 .hb{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.22);padding:7px 9px;border-radius:10px;line-height:0}
 .hb:hover{background:rgba(255,255,255,.1);filter:none}
-#fitb{display:none}
 /* вкладки */
 .tabs{display:flex;gap:6px;padding:12px 16px 4px;max-width:1500px;margin:0 auto;overflow-x:auto}
 .tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600;white-space:nowrap;box-shadow:var(--sh)}
@@ -61,7 +60,7 @@ main{max-width:1500px;margin:0 auto;padding:10px 16px 28px}
 .seg button{background:transparent;color:var(--mute);padding:6px 14px;border-radius:8px;font-weight:600}
 .seg button.on{background:var(--acc);color:var(--accfg)}
 /* карточки людей (размеры в em — масштабируются) */
-#people{display:grid;gap:.5em;font-size:calc(1rem * var(--k,1))}
+#people{display:grid;gap:.5em;grid-template-columns:repeat(auto-fill,minmax(min(100%,19em),1fr));font-size:calc(1rem * var(--k,1) * var(--u,1))}
 .pw{position:relative;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border-left:.35em solid var(--no);display:flex;flex-direction:column;overflow:hidden;min-width:0}
 .pw.in{border-left-color:var(--ok)}
 .pw.cu{background:color-mix(in srgb,var(--pc) 20%,var(--card))}
@@ -77,7 +76,23 @@ main{max-width:1500px;margin:0 auto;padding:10px 16px 28px}
 .chk:hover{filter:none;background:color-mix(in srgb,var(--no) 14%,transparent)}.pw.in .chk:hover{background:var(--ok);filter:brightness(1.1)}
 .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:.1em}
 .nm{font-weight:650;line-height:1.2;overflow-wrap:anywhere}
-.emo{margin-right:.3em}
+/* настройки */
+.set{margin-top:8px}
+.sr{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.sr:first-child{border-top:0}
+.sr.col{flex-direction:column;align-items:stretch;gap:12px}
+.sl{font-weight:600}.sl small{display:block;color:var(--mute);font-weight:400;font-size:.82rem;margin-top:2px}
+.sl b{color:var(--mute);font-weight:600;margin-left:6px;font-variant-numeric:tabular-nums}
+.sc{display:flex;align-items:center;gap:12px}
+.sc button{min-width:44px;font-weight:700}
+input[type=range]{padding:0;border:0;background:transparent;height:28px;accent-color:var(--acc);box-shadow:none;cursor:pointer}
+input[type=range]:focus{box-shadow:none}
+.sw{appearance:none;-webkit-appearance:none;width:46px;height:28px;padding:0;border-radius:20px;background:var(--line);border:0;position:relative;cursor:pointer;flex:none;transition:background .2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw:checked{background:var(--ok)}.sw:checked:after{transform:translateX(18px)}
+.sw:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
+.pv{border:1px dashed var(--line);border-radius:var(--r);padding:12px;margin-top:4px;background:var(--bg)}
+.pv .pw{pointer-events:none}
 .ro{font-size:.8em;color:var(--mute);line-height:1.25;overflow-wrap:anywhere}
 .mt{font-size:.76em;color:var(--mute);line-height:1.25}
 .act{display:flex;gap:.2em;align-items:center}
@@ -126,12 +141,11 @@ main{max-width:1500px;margin:0 auto;padding:10px 16px 28px}
 @media (max-width:699px){
   header.bar{padding:9px 12px}.who{display:none}
   main{padding:8px 12px 24px}.tabs{padding:10px 12px 2px}
-  #people{font-size:1.04rem}
+  #people{font-size:calc(1.04rem * var(--u,1))}
   .igrid{grid-template-columns:1fr}
 }
 /* ПК: всё на экране без прокрутки */
 @media (min-width:900px) and (pointer:fine){
-  #fitb{display:inline-block}
   html.fit.on-list,html.fit.on-list body{height:100%;overflow:hidden}
   html.fit.on-list main{max-width:none;padding:4px 12px 8px}
   html.fit.on-list header.bar{padding:6px 14px}
@@ -152,7 +166,7 @@ main{max-width:1500px;margin:0 auto;padding:10px 16px 28px}
 <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></symbol>
 <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></symbol>
 <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".6"/><circle cx="17.5" cy="10.5" r=".6"/><circle cx="8.5" cy="7.5" r=".6"/><circle cx="6.5" cy="12.5" r=".6"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1-.3-.3-.5-.6-.5-1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.9-4.5-9-10-9z"/></symbol>
-<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
 <symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
@@ -166,8 +180,7 @@ main{max-width:1500px;margin:0 auto;padding:10px 16px 28px}
 <header class="bar">
   <div class="brand"><span class="logo"><svg class="ic"><use href="#i-check"/></svg></span>Кто на месте</div>
   <span class="who" id="who"></span>
-  <button class="hb" id="fitb" title="На весь экран без прокрутки"><svg class="ic"><use href="#i-full"/></svg></button>
-  <button class="hb" id="thm" title="Светлая / тёмная тема"><svg class="ic"><use href="#i-sun"/></svg></button>
+  <button class="hb" id="setb" title="Настройки" aria-label="Настройки"><svg class="ic"><use href="#i-gear"/></svg></button>
   <button class="hb hide" id="out" title="Выйти"><svg class="ic"><use href="#i-logout"/></svg></button>
 </header>
 
@@ -294,7 +307,46 @@ const canEdit = () => me && (me.role === 'admin' || me.viewOnly !== true);
 
 // ---------- тема ----------
 function resolvedTheme(){ let t = 'auto'; try { t = localStorage.getItem('theme') || 'auto'; } catch (e) {} return t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t; }
-$('thm').onclick = () => { const n = resolvedTheme() === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('theme', n); } catch (e) {} document.documentElement.setAttribute('data-theme', n); };
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let uiScale = Math.min(1.6, Math.max(.7, parseFloat(lsGet('scale', '1')) || 1));
+function applyScale(){ document.documentElement.style.setProperty('--u', uiScale); }
+function applyTheme(){ document.documentElement.setAttribute('data-theme', resolvedTheme()); }
+applyScale();
+
+// ---------- настройки ----------
+function openSettings(){
+  const th = () => lsGet('theme', 'auto');
+  const desk = isDesk();
+  dlg('Настройки', `<div class="set">
+    <div class="sr"><div class="sl">Тема</div>
+      <div class="seg" id="sth"><button data-th="auto">Авто</button><button data-th="light">Светлая</button><button data-th="dark">Тёмная</button></div></div>
+    <div class="sr col"><div class="sl">Масштаб карточек<b id="sv"></b></div>
+      <div class="sc"><button class="ghost" id="smin" aria-label="Меньше">A−</button><input type="range" id="srng" min="70" max="160" step="5"><button class="ghost" id="splus" aria-label="Больше">A+</button></div>
+      <div class="pv"><div class="pw in" style="font-size:calc(1rem * var(--u,1))"><div class="p"><span class="chk">${I('check')}</span><div class="tx"><div class="nm">Иванов И.И.</div><div class="ro">Должность · +7 900 000-00-00</div></div><span class="st">На месте</span></div></div></div></div>
+    ${desk ? `<label class="sr"><span class="sl">Вписывать список в экран<small>Без прокрутки, размер подбирается сам</small></span><input type="checkbox" class="sw" id="sfit"></label>
+    <div class="sr"><span class="sl">Полноэкранный режим</span><button class="ghost sm" id="sfs"></button></div>` : ''}
+  </div>`, [
+    { label: 'Сбросить масштаб', cls: 'ghost', fn: () => { uiScale = 1; lsSet('scale', 1); applyScale(); sync(); renderPeople(); return false; } },
+    { label: 'Готово' }
+  ]);
+  function sync(){
+    $('srng').value = Math.round(uiScale * 100); $('sv').textContent = Math.round(uiScale * 100) + '%';
+    document.querySelectorAll('#sth button').forEach(b => b.classList.toggle('on', b.dataset.th === th()));
+    if (desk) { $('sfit').checked = fitOn; $('sfs').textContent = document.fullscreenElement ? 'Выйти' : 'Включить'; }
+  }
+  const setScale = v => { uiScale = Math.min(1.6, Math.max(.7, Math.round(v * 20) / 20)); lsSet('scale', uiScale); applyScale(); sync(); renderPeople(); };
+  $('srng').oninput = () => setScale($('srng').value / 100);
+  $('smin').onclick = () => setScale(uiScale - .05);
+  $('splus').onclick = () => setScale(uiScale + .05);
+  $('sth').onclick = e => { const b = e.target.closest('[data-th]'); if (!b) return; lsSet('theme', b.dataset.th); applyTheme(); sync(); };
+  if (desk) {
+    $('sfit').onchange = () => { fitOn = $('sfit').checked; lsSet('fit', fitOn ? '1' : '0'); renderPeople(); };
+    $('sfs').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch (e) {} setTimeout(sync, 100); };
+  }
+  sync();
+}
+$('setb').onclick = openSettings;
 
 // ---------- окна ----------
 function closeDlg(){ $('ov').classList.add('hide'); $('md').innerHTML = ''; }
@@ -448,11 +500,11 @@ function renderPeople(){
         ${dragOn ? `<span class="dh" title="Потяните, чтобы переместить">${I('grip')}</span>` : ''}
         <button class="chk" data-id="${p.id}" aria-label="Отметить">${p.present ? I('check') : ''}</button>
         <div class="tx">
-          <div class="nm">${p.emo ? `<span class="emo">${esc(p.emo)}</span>` : ''}${esc(p.name)}</div>
+          <div class="nm">${esc(p.name)}</div>
           ${ro || ph ? `<div class="ro">${esc(ro)}${ph}</div>` : ''}
           ${meta ? `<div class="mt">${meta}</div>` : ''}
         </div>
-        <div class="act">${isAdmin() ? `<button class="ib pal" data-clr="${p.id}" title="Цвет и значок">${I('palette')}</button>` : ''}<button class="ib" data-info="${p.id}" title="Информация">${I('info')}</button></div>
+        <div class="act">${isAdmin() ? `<button class="ib pal" data-clr="${p.id}" title="Цвет карточки">${I('palette')}</button>` : ''}<button class="ib" data-info="${p.id}" title="Информация">${I('info')}</button></div>
         <span class="st">${p.present ? 'На месте' : 'Ушёл'}</span>
       </div>
       <div class="note" data-note="${p.id}">${p.note ? I('note') + ' ' + esc(p.note) : '+ примечание'}</div>
@@ -534,31 +586,27 @@ function openEdit(id){
 
 // ---------- цвет и значок карточки (админ) ----------
 const SW = ['#e5484d', '#f76b15', '#f5c518', '#30a46c', '#12a594', '#3e8ef7', '#8e4ec6', '#e93d82', '#8b8d98'];
-const EM = ['⭐', '👑', '🔥', '🚗', '🛡️', '📞', '🕐', '☕'];
 function openCustom(id){
   const p = people.find(x => x.id === id); if (!isAdmin() || !p) return;
-  let clr = okClr(p.clr) ? p.clr : '', emo = p.emo || '';
-  dlg(esc(p.name), `<div class="cprev" id="cpv"></div><label class="f">Цвет</label><div class="sws" id="sws"></div>
-    <div style="display:flex;gap:8px;align-items:center"><input type="color" id="ccol" style="width:54px;height:40px;padding:2px"><input id="cemo" maxlength="4" placeholder="Значок перед именем" value="${esc(emo)}"></div>
-    <div class="chips" id="cemos">${EM.map(e => `<button class="ghost sm" data-e="${e}">${e}</button>`).join('')}</div>`, [
+  let clr = okClr(p.clr) ? p.clr : '';
+  dlg(esc(p.name), `<div class="cprev" id="cpv"></div><label class="f">Цвет карточки</label><div class="sws" id="sws"></div>
+    <div style="display:flex;gap:10px;align-items:center"><input type="color" id="ccol" style="width:54px;height:40px;padding:2px"><span class="cnt">Свой цвет</span></div>`, [
     { label: 'Отмена', cls: 'ghost' },
-    { label: 'Сбросить', cls: 'ghost danger', fn: async () => { await db.collection('people').doc(id).update({ clr: firebase.firestore.FieldValue.delete(), emo: firebase.firestore.FieldValue.delete() }); } },
+    { label: 'Сбросить', cls: 'ghost danger', fn: async () => { const D = firebase.firestore.FieldValue.delete(); await db.collection('people').doc(id).update({ clr: D, emo: D }); } },
     { label: 'Сохранить', fn: async () => {
-      const D = firebase.firestore.FieldValue.delete(), e = $('cemo').value.trim();
-      await db.collection('people').doc(id).update({ clr: okClr(clr) ? clr : D, emo: e || D });
+      const D = firebase.firestore.FieldValue.delete();
+      await db.collection('people').doc(id).update({ clr: okClr(clr) ? clr : D, emo: D });
     } }
   ]);
   const prev = () => {
     $('cpv').style.background = okClr(clr) ? `color-mix(in srgb, ${clr} 22%, var(--card))` : 'var(--card)';
-    $('cpv').textContent = (emo ? emo + ' ' : '') + p.name;
-    $('sws').innerHTML = SW.map(c => `<button data-c="${c}" class="${c === clr ? 'sel' : ''}" style="background:${c}"></button>`).join('');
+    $('cpv').textContent = p.name;
+    $('sws').innerHTML = SW.map(c => `<button data-c="${c}" class="${c === clr ? 'sel' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('');
     if (okClr(clr)) $('ccol').value = clr;
   };
   prev();
   $('sws').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { clr = clr === b.dataset.c ? '' : b.dataset.c; prev(); } };
   $('ccol').oninput = () => { clr = $('ccol').value; prev(); };
-  $('cemo').oninput = () => { emo = $('cemo').value.trim(); prev(); };
-  $('cemos').onclick = e => { const b = e.target.closest('[data-e]'); if (b) { emo = b.dataset.e; $('cemo').value = emo; prev(); } };
 }
 
 // ---------- перетаскивание порядка (админ, ПК) ----------
@@ -598,13 +646,12 @@ let dragId = null;
 
 // ---------- режим «на весь экран» без прокрутки (ПК) ----------
 const rootEl = document.documentElement;
-let fitOn = (() => { try { return localStorage.getItem('fit') !== '0'; } catch (e) { return true; } })();
+var fitOn = lsGet('fit', '1') !== '0';
 function fitLayout(){
   const on = fitOn && tab === 'list' && isDesk();
   rootEl.classList.toggle('fit', fitOn);
   const box = $('people');
   box.style.height = box.style.alignContent = box.style.overflowY = ''; box.style.gridTemplateRows = box.style.gridTemplateColumns = ''; box.style.removeProperty('--k');
-  $('fitb').style.opacity = fitOn ? 1 : .5;
   if (!on) return;
   const n = box.querySelectorAll('.pw').length; if (!n) return;
   const top = box.getBoundingClientRect().top, H = Math.max(120, innerHeight - top - 8);
@@ -612,7 +659,7 @@ function fitLayout(){
   let fits = false;
   for (let k = 1; k >= 0.5 && !fits; k = Math.round((k - 0.05) * 100) / 100) {
     box.style.setProperty('--k', k);
-    const mc = Math.max(1, Math.min(n, Math.floor(box.clientWidth / (290 * Math.max(k, .75)))));
+    const mc = Math.max(1, Math.min(n, Math.floor(box.clientWidth / (290 * Math.max(k, .75) * uiScale))));
     for (let cols = 1; cols <= mc; cols++) {
       const rows = Math.ceil(n / cols);
       box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
@@ -622,11 +669,6 @@ function fitLayout(){
   }
   box.style.overflowY = fits ? 'hidden' : 'auto';
 }
-$('fitb').onclick = () => {
-  fitOn = !fitOn; try { localStorage.setItem('fit', fitOn ? '1' : '0'); } catch (e) {}
-  try { if (fitOn && !document.fullscreenElement) rootEl.requestFullscreen(); else if (!fitOn && document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
-  renderPeople();
-};
 addEventListener('resize', () => { try { fitLayout(); } catch (e) {} });
 try { const ro = new ResizeObserver(() => fitLayout()); ['cnt', 'bar2', 'tabs'].forEach(i => ro.observe($(i))); ro.observe(document.querySelector('header')); } catch (e) {}
 
