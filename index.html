@@ -48,10 +48,6 @@ main{max-width:1500px;margin:0 auto;padding:10px 16px 28px}
 .row:first-of-type{border-top:0}.row .g{flex:1;min-width:0}
 .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 /* счётчик и фильтры */
-.meter{display:flex;align-items:center;gap:14px;margin:6px 0 10px}
-.meter b{white-space:nowrap}
-.meter i{flex:1;height:9px;border-radius:6px;background:var(--line);overflow:hidden}
-.meter s{display:block;height:100%;background:var(--ok);border-radius:6px;transition:width .3s}
 .bar2{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
 .srch{position:relative;flex:1;min-width:200px;max-width:340px}
 .srch .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mute)}
@@ -112,6 +108,7 @@ input[type=range]:focus{box-shadow:none}
 .note .ic{width:1em;height:1em}
 .sk{height:76px;border-radius:var(--r);background:linear-gradient(90deg,var(--card),var(--line),var(--card));background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{to{background-position:-200% 0}}
+.row{flex-wrap:wrap}.row .g{flex:1 1 180px}.row .btns{flex:0 0 auto}
 /* вкладка «Информация» */
 .igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .icard{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px}
@@ -121,6 +118,29 @@ input[type=range]:focus{box-shadow:none}
 .kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
 .kv a{color:var(--info);text-decoration:none;font-weight:600}
 .empty{color:var(--mute)}
+.urow{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.urow:first-child{border-top:0}
+.urow[data-open]{cursor:pointer}
+.urow.pend{flex-direction:column;align-items:stretch}
+.uinfo{flex:1;min-width:0}
+.uinfo b{display:block;overflow-wrap:anywhere}
+.uinfo small{display:block;color:var(--mute);font-size:.85rem;overflow-wrap:anywhere;margin-top:1px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tag{font-size:.74rem;font-weight:700;padding:2px 9px;border-radius:20px;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--mute)}
+.tag.adm{background:color-mix(in srgb,var(--info) 18%,transparent);color:var(--info)}
+.tag.lg{background:var(--okbg);color:var(--ok)}
+.chev{color:var(--mute);line-height:0;flex:none;padding:8px}
+.urow[data-open]:hover .chev{color:var(--ink)}
+.uact{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.uact button{white-space:nowrap}
+.wait{font-size:.8rem;font-weight:700;color:var(--no);background:var(--nobg);border-radius:20px;padding:3px 10px}
+.code{font-size:1.1rem;letter-spacing:1.5px;font-variant-numeric:tabular-nums}
+details.box>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.05rem}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary .cnt{font-weight:500}
+details.box>summary:after{content:"";margin-left:auto;width:.5em;height:.5em;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s;margin-right:4px}
+details.box[open]>summary:after{transform:rotate(225deg)}
+details.box[open]>summary{margin-bottom:10px}
+.sw:disabled{opacity:.45;cursor:default}
 /* окна */
 .ov{position:fixed;inset:0;background:rgba(10,14,20,.55);display:grid;place-items:center;padding:16px;z-index:50;backdrop-filter:blur(2px)}
 .md{background:var(--card);border-radius:16px;padding:20px;width:100%;max-width:460px;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -142,6 +162,14 @@ input[type=range]:focus{box-shadow:none}
 .dsep{font-weight:700;margin:14px 0 4px;color:var(--mute);font-size:.85rem;text-transform:uppercase;letter-spacing:.04em}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:12px;z-index:90;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90vw}
+@media (min-width:900px){
+  #ulist,#plist,#invlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:8px 12px}
+  #ulist .urow,#plist .row,#invlist .row{border:0;background:var(--bg);border-radius:var(--r);padding:12px 14px}
+  #ulist .urow.pend{grid-column:1/-1;flex-direction:row;align-items:center}
+  #ulist .urow.pend .uact{margin-left:auto}
+  #ulist .cnt,#plist .cnt,#invlist .cnt{grid-column:1/-1}
+  #invadd{width:auto!important;min-width:260px}
+}
 /* телефон */
 @media (max-width:699px){
   header.bar{padding:9px 12px}.who{display:none}
@@ -194,10 +222,10 @@ input[type=range]:focus{box-shadow:none}
   <div class="box">
     <h1 id="atitle">Вход</h1>
     <input id="name" class="hide" placeholder="Ваше имя (как будет в отметках)" style="margin-bottom:10px">
-    <input id="email" type="email" placeholder="Email" autocomplete="username" style="margin-bottom:10px">
+    <input id="email" type="text" placeholder="Код или email" autocomplete="username" autocapitalize="none" spellcheck="false" style="margin-bottom:10px">
+    <input id="code" class="hide" placeholder="Код приглашения" style="margin-bottom:10px" autocomplete="off" autocapitalize="none" spellcheck="false">
     <div style="position:relative;margin-bottom:10px"><input id="pass" type="password" placeholder="Пароль" autocomplete="current-password"></div>
-    <input id="code" class="hide" placeholder="Код приглашения" style="margin-bottom:10px" autocomplete="off">
-    <p class="cnt hide" id="reghint">Регистрация только по приглашению: почту и код выдаёт администратор. После регистрации он должен одобрить доступ.</p>
+    <p class="cnt hide" id="reghint">Регистрация только по приглашению: код выдаёт администратор и потом одобряет доступ. Входить нужно будет по этому же коду и вашему паролю.</p>
     <div class="err" id="err"></div>
     <button id="go" style="width:100%;margin-top:12px">Войти</button>
     <button class="link" id="forgot">Забыли пароль?</button>
@@ -253,19 +281,18 @@ input[type=range]:focus{box-shadow:none}
 
     <!-- АДМИН -->
     <section id="v-admin" class="hide">
-      <div class="box"><h2>Пользователи</h2><div id="ulist"></div></div>
-      <div class="box">
-        <h2>Приглашения</h2>
-        <div style="display:flex;gap:8px;margin-bottom:8px"><input id="invem" type="email" placeholder="Почта нового пользователя"><button id="invadd">Создать</button></div>
+      <details class="box" open><summary>Пользователи<span class="cnt" id="ucnt"></span></summary><div id="ulist"></div></details>
+      <details class="box" open><summary>Приглашения<span class="cnt" id="icnt"></span></summary>
+        <button id="invadd" style="width:100%">Создать код приглашения</button>
+        <p class="cnt" style="margin:8px 0 4px">Человек вводит код при регистрации, а потом входит по нему же и своему паролю.</p>
         <div id="invlist"></div>
-      </div>
-      <div class="box">
-        <h2>Люди в списке</h2>
+      </details>
+      <details class="box"><summary>Люди в списке<span class="cnt" id="pcnt"></span></summary>
         <textarea id="newp" placeholder="Фамилии через запятую или с новой строки" style="min-height:60px"></textarea>
         <button id="addp" style="margin-top:8px">Добавить</button>
         <p class="cnt">ФИО, звание, должность и телефон заполняются на вкладке «Информация».</p>
         <div id="plist"></div>
-      </div>
+      </details>
     </section>
   </main>
 </div>
@@ -291,8 +318,10 @@ const $ = id => document.getElementById(id);
 const TS = () => firebase.firestore.FieldValue.serverTimestamp();
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const I = (n, c) => `<svg class="ic ${c || ''}"><use href="#i-${n}"/></svg>`;
+const toEmail = v => v.includes('@') ? v : v.toLowerCase() + '@kto.invalid';
+const loginOf = u => /@kto\.invalid$/i.test(u.email || '') ? 'код: ' + u.email.split('@')[0] : (u.email || '');
 const okClr = c => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c);
-const randCode = () => { const a = new Uint8Array(6); crypto.getRandomValues(a); return Array.from(a, x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join(''); };
+const randCode = () => { const a = new Uint8Array(8); crypto.getRandomValues(a); return Array.from(a, x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join(''); };
 function toast(t, ms){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 3500); }
 const hue = str => { let h = 0; for (const c of String(str)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 function ago(d){
@@ -374,7 +403,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ov').classList.
 function mode(reg){
   isReg = reg;
   $('atitle').textContent = reg ? 'Регистрация' : 'Вход';
-  $('name').classList.toggle('hide', !reg); $('code').classList.toggle('hide', !reg); $('reghint').classList.toggle('hide', !reg);
+  $('name').classList.toggle('hide', !reg); $('email').classList.toggle('hide', reg); $('code').classList.toggle('hide', !reg); $('reghint').classList.toggle('hide', !reg);
   $('forgot').classList.toggle('hide', reg);
   $('go').textContent = reg ? 'Создать аккаунт' : 'Войти';
   $('sw').textContent = reg ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
@@ -384,28 +413,28 @@ $('sw').onclick = () => mode(!isReg);
 $('forgot').onclick = async () => {
   const em = $('email').value.trim(); $('err').style.color = '';
   if (!em) { $('err').textContent = 'Введите почту выше и снова нажмите «Забыли пароль?»'; return; }
+  if (!em.includes('@')) { $('err').textContent = 'Для входа по коду пароль сбросить нельзя: попросите админа выдать новый код'; return; }
   try { await auth.sendPasswordResetEmail(em); $('err').style.color = 'var(--ok)'; $('err').textContent = 'Письмо для смены пароля отправлено на ' + em; }
   catch (x) { $('err').textContent = 'Не удалось отправить письмо'; }
 };
 $('go').onclick = async () => {
   $('err').textContent = ''; $('err').style.color = '';
-  const email = $('email').value.trim(), pass = $('pass').value, name = $('name').value.trim();
+  const pass = $('pass').value, name = $('name').value.trim(), code = $('code').value.trim().toLowerCase(), email = toEmail(isReg ? code : $('email').value.trim());
   try {
     if (isReg) {
       if (!name) { $('err').textContent = 'Укажите имя'; return; }
-      const code = $('code').value.trim();
       if (!code) { $('err').textContent = 'Введите код приглашения'; return; }
       const c = await auth.createUserWithEmailAndPassword(email, pass);
       try {
         await db.collection('claims').doc(c.user.uid).set({ code });
-        await db.collection('users').doc(c.user.uid).set({ email, name, role: 'user', canLogs: false, viewOnly: false, created: TS() });
+        await db.collection('users').doc(c.user.uid).set({ email, name, role: 'user', canLogs: false, viewOnly: false, approved: false, created: TS() });
       } catch (e2) {
         try { await c.user.delete(); } catch (x) {}
         $('err').textContent = 'Неверный код или эта почта не приглашена'; return;
       }
     } else await auth.signInWithEmailAndPassword(email, pass);
   } catch (e) {
-    const m = { 'auth/invalid-credential': 'Неверный email или пароль', 'auth/wrong-password': 'Неверный пароль', 'auth/user-not-found': 'Пользователь не найден', 'auth/email-already-in-use': 'Этот email уже занят', 'auth/weak-password': 'Пароль слишком короткий', 'auth/invalid-email': 'Неверный email' };
+    const m = { 'auth/invalid-credential': 'Неверный email или пароль', 'auth/wrong-password': 'Неверный пароль', 'auth/user-not-found': 'Пользователь не найден', 'auth/email-already-in-use': 'Этот email уже занят', 'auth/weak-password': 'Пароль слишком короткий', 'auth/invalid-email': 'Неверный код или email' };
     $('err').textContent = m[e.code] || e.message;
   }
 };
@@ -580,6 +609,7 @@ function openEdit(id){
   const p = people.find(x => x.id === id); if (!isAdmin() || !p) return;
   const inp = (k, label, ph) => `<label class="f">${label}</label><input id="e_${k}" value="${esc(p[k] || '')}" placeholder="${ph || ''}" autocomplete="off">`;
   dlg('Информация', `${inp('name', 'Имя в списке (коротко)', 'Иванов И.И.')}${inp('fio', 'ФИО полностью', 'Иванов Иван Иванович')}${inp('rank', 'Звание')}${inp('position', 'Должность')}${inp('phone', 'Телефон', '+7 ...')}<label class="f">Дополнительно</label><textarea id="e_info" placeholder="Любая нужная информация">${esc(p.info || '')}</textarea>`, [
+    { label: 'Сбросить отметку', cls: 'ghost', fn: async () => { await db.collection('people').doc(id).update({ ts: null, by: '' }); } },
     { label: 'Отмена', cls: 'ghost' },
     { label: 'Сохранить', fn: async () => {
       const v = k => $('e_' + k).value.trim(), name = v('name');
@@ -678,49 +708,74 @@ addEventListener('resize', () => { try { fitLayout(); } catch (e) {} });
 try { const ro = new ResizeObserver(() => fitLayout()); ['cnt', 'bar2', 'tabs'].forEach(i => ro.observe($(i))); ro.observe(document.querySelector('header')); } catch (e) {}
 
 // ---------- админка ----------
+function removeUser(u){
+  const bt = db.batch(); bt.delete(db.collection('users').doc(u.id)); bt.delete(db.collection('claims').doc(u.id));
+  if (u.email) bt.delete(db.collection('invites').doc(u.email.toLowerCase()));
+  return bt.commit();
+}
 function renderUsers(){
   if (!isAdmin()) return;
-  $('ulist').innerHTML = users.map(u => `
-    <div class="row"><span class="g"><b>${esc(u.name)}</b><br><small class="cnt">${esc(u.email)}</small></span>
-    ${u.id === me.uid ? '<small class="cnt">это вы</small>' : u.approved === false ? `<div class="btns"><small style="color:var(--no);align-self:center">ждёт</small><button class="sm" data-ap="${u.id}">Одобрить</button><button class="ghost sm" data-rj="${u.id}">Отклонить</button></div>` : `<div class="btns">
-      <button class="ghost sm" data-view="${u.id}">${u.viewOnly ? 'Только просмотр' : 'Может отмечать'}</button>
-      <button class="ghost sm" data-logs="${u.id}">${u.canLogs ? 'Логи: да' : 'Логи: нет'}</button>
-      <button class="ghost sm" data-role="${u.id}">${u.role === 'admin' ? 'Админ' : 'Юзер'}</button>
-      <button class="ghost sm danger" data-rj="${u.id}" title="Убрать доступ">${I('x')}</button></div>`}
-    </div>`).join('');
+  const pend = users.filter(u => u.approved === false).length;
+  $('ucnt').textContent = users.length ? users.length + (pend ? ' · ждут: ' + pend : '') : '';
+  const sorted = [...users].sort((a, b) => (b.approved === false) - (a.approved === false));
+  $('ulist').innerHTML = sorted.map(u => {
+    if (u.approved === false) return `<div class="urow pend"><div class="uinfo"><b>${esc(u.name)}</b><small>${esc(loginOf(u))}</small></div><div class="uact"><span class="wait">ждёт одобрения</span><button class="sm" data-ap="${u.id}">Одобрить</button><button class="ghost sm" data-rj="${u.id}">Отклонить</button></div></div>`;
+    const tags = (u.role === 'admin' ? '<span class="tag adm">Админ</span>' : '') + (u.viewOnly ? '<span class="tag">Только просмотр</span>' : '') + (u.canLogs && u.role !== 'admin' ? '<span class="tag lg">Логи</span>' : '') + (u.id === me.uid ? '<span class="tag">это вы</span>' : '');
+    return `<div class="urow" data-open="${u.id}"><div class="uinfo"><b>${esc(u.name)}</b><small>${esc(loginOf(u))}</small>${tags ? `<div class="tags">${tags}</div>` : ''}</div><span class="chev">${I('edit')}</span></div>`;
+  }).join('') || '<div class="cnt">Пока никого</div>';
+  renderInvites();
 }
 $('ulist').onclick = async e => {
-  const t = e.target.closest('button'); if (!t) return;
-  const u = users.find(x => x.id === (t.dataset.logs || t.dataset.role || t.dataset.view || t.dataset.ap || t.dataset.rj)); if (!u) return;
+  const t = e.target.closest('button');
+  if (!t) { const r = e.target.closest('[data-open]'); if (r) openUser(r.dataset.open); return; }
+  const u = users.find(x => x.id === (t.dataset.ap || t.dataset.rj)); if (!u) return;
   try {
     if (t.dataset.ap) await db.collection('users').doc(u.id).update({ approved: true });
-    else if (t.dataset.rj) { if (confirm('Убрать доступ у «' + u.name + '»?')) { const bt = db.batch(); bt.delete(db.collection('users').doc(u.id)); bt.delete(db.collection('claims').doc(u.id)); if (u.email) bt.delete(db.collection('invites').doc(u.email.toLowerCase())); await bt.commit(); } }
-    else if (t.dataset.view) await db.collection('users').doc(u.id).update({ viewOnly: !u.viewOnly });
-    else if (t.dataset.logs) await db.collection('users').doc(u.id).update({ canLogs: !u.canLogs });
-    else if (t.dataset.role) await db.collection('users').doc(u.id).update({ role: u.role === 'admin' ? 'user' : 'admin' });
+    else if (confirm('Отклонить «' + u.name + '»?')) await removeUser(u);
   } catch (err) { alert('Не удалось: ' + err.message); }
 };
+function openUser(id){
+  const u = users.find(x => x.id === id); if (!isAdmin() || !u) return;
+  const self = u.id === me.uid;
+  const row = (k, t, sub, on, dis) => `<label class="sr"><span class="sl">${t}${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" class="sw" id="u_${k}" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''}></label>`;
+  const acts = [];
+  if (!self) acts.push({ label: 'Убрать', cls: 'ghost danger', fn: async () => { if (!confirm('Убрать доступ у «' + u.name + '»?')) return false; await removeUser(u); } });
+  acts.push({ label: 'Отмена', cls: 'ghost' }, { label: 'Сохранить', fn: async () => {
+    const name = $('u_name').value.trim().slice(0, 40); if (!name) { toast('Укажите ник'); return false; }
+    const d = { name };
+    if (!self) { d.viewOnly = !$('u_mark').checked; d.canLogs = $('u_logs').checked; d.role = $('u_adm').checked ? 'admin' : 'user'; }
+    await db.collection('users').doc(u.id).update(d);
+  } });
+  dlg('Пользователь', `<small class="cnt" style="display:block">${esc(loginOf(u))}</small>
+    <label class="f">Ник (как в отметках)</label><input id="u_name" value="${esc(u.name)}" maxlength="40" autocomplete="off">
+    <div class="set">${row('mark', 'Может отмечать', 'Выключено: только просмотр', u.viewOnly !== true, self)}${row('logs', 'Видит логи', '', u.canLogs === true || u.role === 'admin', self)}${row('adm', 'Администратор', 'Полный доступ', u.role === 'admin', self)}</div>
+    ${self ? '<p class="cnt">Свои права менять нельзя, только ник.</p>' : ''}`, acts);
+}
 function renderInvites(){
   if (!isAdmin()) return;
-  const have = new Set(users.map(u => (u.email || '').toLowerCase()));
-  $('invlist').innerHTML = invites.map(v => `<div class="row"><span class="g">${esc(v.id)}<br><b style="font-size:1.05rem;letter-spacing:1px">${esc(v.code)}</b> <small style="color:${have.has(v.id) ? 'var(--ok)' : 'var(--mute)'}">${have.has(v.id) ? 'зарегистрирован' : 'ждёт регистрации'}</small></span><span class="btns"><button class="ghost sm" data-is="${v.id}">Отправить</button><button class="ghost sm danger" data-id="${v.id}">${I('trash')}</button></span></div>`).join('') || '<div class="cnt">Приглашений пока нет</div>';
+  const byEmail = new Map(users.map(u => [(u.email || '').toLowerCase(), u]));
+  $('icnt').textContent = invites.length || '';
+  $('invlist').innerHTML = invites.map(v => {
+    const u = byEmail.get(v.id), old = !/@kto\.invalid$/i.test(v.id);
+    return `<div class="row"><span class="g"><b class="code">${esc(v.code)}</b><br><small style="color:${u ? 'var(--ok)' : 'var(--mute)'}">${u ? 'использован: ' + esc(u.name) : 'ждёт регистрации'}${old ? ' · старый (' + esc(v.id) + ')' : ''}</small></span><span class="btns"><button class="ghost sm" data-is="${v.id}">Отправить</button><button class="ghost sm danger" data-id="${v.id}" aria-label="Удалить">${I('trash')}</button></span></div>`;
+  }).join('') || '<div class="cnt">Приглашений пока нет</div>';
 }
 $('invadd').onclick = async () => {
-  const em = $('invem').value.trim().toLowerCase();
-  if (!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(em)) { toast('Введите корректную почту'); return; }
-  try { await db.collection('invites').doc(em).set({ code: randCode(), by: me.name, ts: TS() }); $('invem').value = ''; } catch (err) { alert('Не удалось: ' + err.message); }
+  const code = randCode();
+  try { await db.collection('invites').doc(code + '@kto.invalid').set({ code, by: me.name, ts: TS() }); } catch (err) { alert('Не удалось: ' + err.message); }
 };
 $('invlist').onclick = async e => {
   const t = e.target.closest('button'); if (!t) return;
   const v = invites.find(x => x.id === (t.dataset.is || t.dataset.id)); if (!v) return;
   if (t.dataset.is) {
-    const text = 'Регистрация в «Кто на месте»\nПочта: ' + v.id + '\nКод: ' + v.code;
+    const text = 'Регистрация в «Кто на месте»: нажмите «Зарегистрироваться», введите имя, код и придумайте пароль.\nКод: ' + v.code;
     try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast('Скопировано'); } } catch (x) {}
-  } else if (confirm('Удалить приглашение для ' + v.id + '?')) await db.collection('invites').doc(v.id).delete();
+  } else if (confirm('Удалить код ' + v.code + '?')) await db.collection('invites').doc(v.id).delete();
 };
 function renderAdminPeople(){
   if (!isAdmin()) return;
-  $('plist').innerHTML = sortedPeople().map(p => `<div class="row"><span class="g">${esc(p.name)}</span><span class="btns"><button class="ghost sm" data-ed="${p.id}" title="Изменить данные">${I('edit')}</button><button class="ghost sm" data-rs="${p.id}" title="Сбросить дату и «кто отметил»">${I('reset')}</button><button class="ghost sm danger" data-del="${p.id}" title="Удалить">${I('trash')}</button></span></div>`).join('');
+  $('pcnt').textContent = people.length || '';
+  $('plist').innerHTML = sortedPeople().map(p => `<div class="row"><span class="g">${esc(p.name)}</span><span class="btns"><button class="ghost sm" data-ed="${p.id}" title="Изменить" aria-label="Изменить">${I('edit')}</button><button class="ghost sm danger" data-del="${p.id}" title="Удалить" aria-label="Удалить">${I('trash')}</button></span></div>`).join('');
 }
 $('plist').onclick = async e => {
   const t = e.target.closest('button'); if (!t) return;
