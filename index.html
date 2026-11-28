@@ -135,10 +135,46 @@ header small#who{flex:1;min-width:0;text-align:right;font-size:.82rem;line-heigh
 .logo{display:block;width:72px;height:72px;border-radius:18px;margin:0 auto 10px}
 .pw1{position:relative}.pw1 input{padding-right:48px}.pw1 button{position:absolute;right:4px;top:4px;background:transparent;color:var(--mute);padding:6px 10px;min-height:0}
 #q{margin-bottom:8px}
+
+/* ---- перетаскивание и режим «на весь экран» (ПК) ---- */
+.pw{position:relative}
+.pw.dragok{cursor:grab}.pw.dragok .p{cursor:grab}
+.pw.dragging{opacity:.4}
+.pw.dropb:before,.pw.dropa:after{content:"";position:absolute;left:0;right:0;height:4px;border-radius:2px;background:var(--acc);z-index:3}
+.pw.dropb:before{top:-5px}.pw.dropa:after{bottom:-5px}
+#fitb{display:none}
+.pw.cu .p{background:color-mix(in srgb,var(--pc) 22%,var(--card))}
+.pw.cu .note{background:color-mix(in srgb,var(--pc) 12%,var(--card))}
+.emo{font-size:1.25em;margin-right:6px;flex:none}
+.cswt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.cswt button{width:36px;height:36px;border-radius:50%;padding:0;border:3px solid transparent}.cswt button.sel{border-color:var(--ink)}
+.cprev{margin:0 0 12px;border-left:6px solid var(--ok);border-radius:10px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--ok)}
+@media (min-width:900px){
+  #fitb{display:inline-block}
+  html.fit.tab-list,html.fit.tab-list body{height:100%;overflow:hidden}
+  html.fit.tab-list main{max-width:none;padding:6px 10px}
+  html.fit.tab-list header{padding:6px 14px}
+  html.fit.tab-list .tabs{padding:4px 0;margin:0 0 4px}
+  html.fit.tab-list #cnt{margin:0 0 4px}
+  html.fit.tab-list .meter{margin:0 0 4px;display:flex;align-items:center;gap:12px}
+  html.fit.tab-list .meter b{margin:0;white-space:nowrap;font-size:1rem}.meter i{flex:1}
+  html.fit.tab-list #q{display:inline-block;width:260px;margin:0 8px 6px 0;padding:6px 10px}
+  html.fit.tab-list #flt{display:inline-flex;width:320px;margin:0 0 6px;vertical-align:top}
+  html.fit.tab-list #events{margin:0}
+  html.fit.tab-list .ev{margin-bottom:6px;padding:6px 12px}
+  html.fit.tab-list #people{display:grid;grid-auto-flow:column;gap:6px 10px;overflow:hidden}
+  html.fit.tab-list .pw{margin:0;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden;border-radius:10px}
+  html.fit.tab-list .pw .p{flex:1;min-height:0;padding:4px 10px;gap:10px;width:auto}
+  html.fit.tab-list .pw .chk{width:34px;height:34px;font-size:1.1rem;border-radius:9px}
+  html.fit.tab-list .pw .p .n{font-size:.98rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html.fit.tab-list .pw .p .t{font-size:.72rem;line-height:1.25;white-space:nowrap}
+  html.fit.tab-list .note{padding:1px 12px 3px 16px;font-size:.78rem;flex:none}
+  html.fit.tab-list .pw>.note>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html.fit.tab-list .sk{display:none}
+}
 </style>
 </head>
 <body>
-<header><h1><img src="icon-192.png" alt="">Кто на месте</h1><small id="who"></small><button class="ghost sm" id="thm" title="Сменить тему">🌙</button></header>
+<header><h1><img src="icon-192.png" alt="">Кто на месте</h1><small id="who"></small><button class="ghost sm" id="fitb" title="На весь экран без прокрутки (ПК)">⛶</button><button class="ghost sm" id="thm" title="Сменить тему">🌙</button></header>
 <div id="off" class="hide">⚠ Нет связи: показаны сохранённые данные</div>
 <main>
 
@@ -296,6 +332,16 @@ header small#who{flex:1;min-width:0;text-align:right;font-size:.82rem;line-heigh
   <button id="bunsub" class="ghost" style="width:100%;margin-bottom:8px;color:var(--ink)">Я уже подписан (отметить)</button>
   <button id="bclose" style="width:100%">Закрыть</button>
 </div></div>
+<div id="cm" class="ov hide"><div class="md">
+  <h2 id="cmt">Оформление карточки</h2>
+  <div class="cprev" id="cpv"></div>
+  <div class="cnt">Цвет</div>
+  <div class="cswt" id="cswt"></div>
+  <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="color" id="ccol" style="width:56px;height:40px;padding:2px;margin:0"><input id="cemo" placeholder="Эмодзи перед именем (необязательно)" maxlength="4" style="margin:0;flex:1"></div>
+  <div class="chips" id="cemos"></div>
+  <div style="display:flex;gap:8px"><button id="cms" style="flex:1">Сохранить</button><button class="ghost" id="cmcl" style="color:var(--ink)">Отмена</button></div>
+  <button class="ghost" id="cmr" style="width:100%;margin-top:8px;color:var(--no)">Сбросить оформление</button>
+</div></div>
 <div id="nm" class="ov hide"><div class="md">
   <h2 id="nmt">Примечание</h2>
   <div class="chips" id="chips"></div>
@@ -414,6 +460,7 @@ function show(t){
   if (t === 'chat' && !curChat && chats.c1) openChat('c1');
   if (t === 'admin') { renderCalc(); renderUsage(); }
   ensureForTab(t);
+  try { fitLayout(); } catch (e) {}
 }
 $('tabs').onclick = e => { if (e.target.dataset.t) show(e.target.dataset.t); };
 
@@ -499,15 +546,17 @@ function renderPeople(){
   if (!peopleLoaded) { $('cnt').innerHTML = ''; $('people').innerHTML = '<div class="sk"></div>'.repeat(4); return; }
   const inCnt = people.filter(p => p.present).length;
   const q = ($('q').value || '').trim().toLowerCase();
-  const list = (flt === 'all' ? people : people.filter(p => flt === 'in' ? p.present : !p.present)).filter(p => !q || p.name.toLowerCase().includes(q));
+  const list = sortedPeople().filter(p => (flt === 'all' || (flt === 'in' ? p.present : !p.present)) && (!q || p.name.toLowerCase().includes(q)));
+  const dragOn = canDrag();
   $('cnt').innerHTML = people.length ? `<span class="meter"><b>На месте: ${inCnt} из ${people.length}</b><i><s style="width:${Math.round(inCnt / people.length * 100)}%"></s></i></span>` : '';
   $('people').innerHTML = list.length ? list.map(p => `
-    <div class="pw"><div class="p ${p.present ? 'in' : 'out'}">
+    <div class="pw${dragOn ? ' dragok' : ''}${okClr(p.clr) ? ' cu' : ''}" data-pid="${p.id}"${okClr(p.clr) ? ` style="--pc:${p.clr}"` : ''}${dragOn ? ' draggable="true"' : ''}><div class="p ${p.present ? 'in' : 'out'}">
       <button class="chk" data-id="${p.id}" aria-label="Отметить: ${esc(p.name)}">${p.present ? '✓' : ''}</button>
-      <span class="n">${esc(p.name)}</span>
+      <span class="n">${p.emo ? `<span class="emo">${esc(p.emo)}</span>` : ''}${esc(p.name)}</span>
       <span class="t"><span class="st">${p.present ? 'На месте' : 'Ушёл'}</span><br>${p.ts ? ago(p.ts.toDate()) : ''}${p.by ? ' · ' + nm(p.by) : ''}</span>
     </div><div class="note" data-note="${p.id}"><span>${p.note ? '📝 ' + esc(p.note) : '+ примечание'}</span><span class="bell" data-bell="${p.id}" title="Уведомления">${isSub(p.id) ? '🔔' : '🔕'}</span></div></div>`).join('')
     : '<div class="box">Список пуст. Админ может добавить фамилии на вкладке «Админ».</div>';
+  try { fitLayout(); } catch (e) {}
 }
 $('people').onclick = async e => {
   const bl = e.target.closest('.bell');
@@ -532,7 +581,7 @@ $('people').onclick = async e => {
 // ---------- админка ----------
 function renderAdminPeople(){
   if (!isAdmin()) return;
-  $('plist').innerHTML = people.map(p => `<div class="row"><span class="g">${esc(p.name)}</span><span class="btns" style="flex-wrap:nowrap"><button class="ghost sm" data-ren="${p.id}" title="Изменить">✎</button><button class="ghost sm" data-rs="${p.id}" title="Сбросить дату и «кто отметил»">↺</button><button class="ghost sm" data-del="${p.id}" title="Удалить" style="color:var(--no)">✕</button></span></div>`).join('');
+  $('plist').innerHTML = people.map(p => `<div class="row"><span class="g">${esc(p.name)}</span><span class="btns" style="flex-wrap:nowrap"><button class="ghost sm" data-clr="${p.id}" title="Оформление карточки">🎨</button><button class="ghost sm" data-ren="${p.id}" title="Изменить">✎</button><button class="ghost sm" data-rs="${p.id}" title="Сбросить дату и «кто отметил»">↺</button><button class="ghost sm" data-del="${p.id}" title="Удалить" style="color:var(--no)">✕</button></span></div>`).join('');
 }
 $('addp').onclick = async () => {
   const names = $('newp').value.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean); if (!names.length) return;
@@ -662,6 +711,113 @@ function setTheme(t){ try { localStorage.setItem('theme', t); } catch (e) {} app
 $('themes').onclick = e => { const b = e.target.closest('[data-th]'); if (b) setTheme(b.dataset.th); };
 $('thm').onclick = () => setTheme(resolvedTheme() === 'light' ? 'dark' : 'light');
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (themePref() === 'auto') applyTheme(); });
+
+// ---------- свой порядок + перетаскивание (ПК) ----------
+const ordOf = p => typeof p.ord === 'number' ? p.ord : Infinity;
+function sortedPeople(){ return [...people].sort((a, b) => (ordOf(a) - ordOf(b)) || 0 || a.name.localeCompare(b.name, 'ru')); }
+const isDesk = () => matchMedia('(min-width:900px) and (pointer:fine)').matches;
+function canDrag(){ return isDesk() && isAdmin() && flt === 'all' && !(($('q').value || '').trim()); }
+let dragId = null;
+(function(){
+  const box = $('people');
+  const clear = () => box.querySelectorAll('.dropb,.dropa,.dragging').forEach(x => x.classList.remove('dropb', 'dropa', 'dragging'));
+  box.addEventListener('dragstart', e => {
+    const w = e.target.closest && e.target.closest('.pw[data-pid]'); if (!w || !canDrag()) { e.preventDefault(); return; }
+    dragId = w.dataset.pid; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragId); } catch (x) {}
+    setTimeout(() => w.classList.add('dragging'), 0);
+  });
+  box.addEventListener('dragover', e => {
+    if (!dragId) return; const w = e.target.closest('.pw[data-pid]'); if (!w) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+    box.querySelectorAll('.dropb,.dropa').forEach(x => x.classList.remove('dropb', 'dropa'));
+    if (w.dataset.pid === dragId) return;
+    const r = w.getBoundingClientRect(); w.classList.add(e.clientY < r.top + r.height / 2 ? 'dropb' : 'dropa');
+  });
+  box.addEventListener('drop', async e => {
+    if (!dragId) return; const w = e.target.closest('.pw[data-pid]'); if (!w) { clear(); dragId = null; return; }
+    e.preventDefault();
+    const after = w.classList.contains('dropa'), tid = w.dataset.pid, did = dragId; clear(); dragId = null;
+    if (tid === did) return;
+    const ids = sortedPeople().map(p => p.id).filter(i => i !== did);
+    let at = ids.indexOf(tid); if (at < 0) return; if (after) at++;
+    ids.splice(at, 0, did);
+    const changed = [];
+    ids.forEach((id, i) => { const p = people.find(x => x.id === id); if (p && p.ord !== i) { p.ord = i; changed.push(id); } });
+    renderPeople();
+    if (!changed.length) return;
+    try { const b = db.batch(); changed.forEach(id => b.update(db.collection('people').doc(id), { ord: ids.indexOf(id) })); await b.commit(); }
+    catch (err) { toast('Порядок не сохранился для всех: ' + (err.code || err.message), 3500); }
+  });
+  box.addEventListener('dragend', () => { clear(); dragId = null; });
+})();
+
+// ---------- оформление карточек (только админ) ----------
+const okClr = c => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c);
+const CC = ['#e5484d', '#f76b15', '#f5c518', '#30a46c', '#12a594', '#3e8ef7', '#8e4ec6', '#e93d82', '#8b8d98'];
+const CE = ['⭐', '👑', '🔥', '🚗', '🛡️', '📞', '🕐', '☕'];
+let cuId = null, cuClr = '', cuEmo = '';
+function cuPrev(){
+  const n = (people.find(x => x.id === cuId) || {}).name || '';
+  $('cpv').style.background = okClr(cuClr) ? `color-mix(in srgb, ${cuClr} 22%, var(--card))` : 'var(--card)';
+  $('cpv').innerHTML = (cuEmo ? `<span class="emo">${esc(cuEmo)}</span>` : '') + `<b>${esc(n)}</b>`;
+  $('cswt').innerHTML = CC.map(c => `<button data-c="${c}" class="${c === cuClr ? 'sel' : ''}" style="background:${c}"></button>`).join('');
+  if (okClr(cuClr)) $('ccol').value = cuClr;
+}
+function openCust(id){
+  if (!isAdmin()) return; const p = people.find(x => x.id === id); if (!p) return;
+  cuId = id; cuClr = okClr(p.clr) ? p.clr : ''; cuEmo = p.emo || '';
+  $('cmt').textContent = p.name; $('cemo').value = cuEmo;
+  $('cemos').innerHTML = CE.map(e => `<button class="ghost sm" data-e="${e}">${e}</button>`).join('');
+  cuPrev(); $('cm').classList.remove('hide');
+}
+$('cswt').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { cuClr = cuClr === b.dataset.c ? '' : b.dataset.c; cuPrev(); } };
+$('ccol').oninput = () => { cuClr = $('ccol').value; cuPrev(); };
+$('cemo').oninput = () => { cuEmo = $('cemo').value.trim(); cuPrev(); };
+$('cemos').onclick = e => { const b = e.target.closest('[data-e]'); if (b) { cuEmo = $('cemo').value = b.dataset.e; cuPrev(); } };
+$('cmcl').onclick = () => $('cm').classList.add('hide');
+$('cm').onclick = e => { if (e.target === $('cm')) $('cm').classList.add('hide'); };
+async function saveCust(clr, emo){
+  const D = firebase.firestore.FieldValue.delete();
+  try { await db.collection('people').doc(cuId).update({ clr: clr || D, emo: emo || D }); $('cm').classList.add('hide'); }
+  catch (err) { toast('Не сохранилось: ' + (err.code || err.message), 3500); }
+}
+$('cms').onclick = () => saveCust(okClr(cuClr) ? cuClr : '', cuEmo);
+$('cmr').onclick = () => saveCust('', '');
+$('people').addEventListener('contextmenu', e => {
+  if (!isAdmin() || !isDesk()) return; const w = e.target.closest('.pw[data-pid]'); if (!w) return;
+  e.preventDefault(); openCust(w.dataset.pid);
+});
+$('plist').addEventListener('click', e => {
+  const b = e.target.closest('[data-clr]'); if (!b) return; e.stopImmediatePropagation(); openCust(b.dataset.clr);
+}, true);
+
+// ---------- режим «на весь экран» без прокрутки (ПК) ----------
+const rootEl = document.documentElement;
+let fitOn = (() => { try { return localStorage.getItem('fit') !== '0'; } catch (e) { return true; } })();
+function fitLayout(){
+  const on = fitOn && tab === 'list' && isDesk();
+  rootEl.classList.toggle('fit', fitOn); rootEl.classList.toggle('tab-list', tab === 'list');
+  const box = $('people'); box.style.height = box.style.alignContent = ''; box.style.gridTemplateRows = box.style.gridTemplateColumns = '';
+  $('fitb').style.opacity = fitOn ? 1 : .55;
+  if (!on) return;
+  const n = box.querySelectorAll('.pw').length; if (!n) return;
+  const top = box.getBoundingClientRect().top, H = Math.max(120, innerHeight - top - 8);
+  box.style.height = H + 'px';
+  const MINROW = 62, MAXROW = 84, GAP = 6, maxRows = Math.max(1, Math.floor((H + GAP) / (MINROW + GAP)));
+  const cols = Math.ceil(n / maxRows), rows = Math.ceil(n / cols);
+  box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+  // если людей мало — карточки не растягиваем выше MAXROW; иначе делим всю высоту поровну
+  const fill = rows * MAXROW + (rows - 1) * GAP >= H;
+  box.style.gridTemplateRows = `repeat(${rows},${fill ? 'minmax(0,1fr)' : MAXROW + 'px'})`;
+  box.style.alignContent = fill ? 'stretch' : 'start';
+}
+$('fitb').onclick = () => {
+  fitOn = !fitOn; try { localStorage.setItem('fit', fitOn ? '1' : '0'); } catch (e) {}
+  try { if (fitOn && !document.fullscreenElement) rootEl.requestFullscreen(); else if (!fitOn && document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  renderPeople();
+};
+addEventListener('resize', () => { try { fitLayout(); } catch (e) {} });
+try { const ro = new ResizeObserver(() => fitLayout()); ['events', 'cnt', 'q', 'flt'].forEach(i => ro.observe($(i))); ro.observe(document.querySelector('header')); ro.observe($('tabs')); } catch (e) {}
 
 let events = [], evId = null, evKind = 'red';
 let presets = [];
