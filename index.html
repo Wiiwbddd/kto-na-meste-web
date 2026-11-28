@@ -93,8 +93,13 @@ input[type=range]:focus{box-shadow:none}
 .sw:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
 .pv{border:1px dashed var(--line);border-radius:var(--r);padding:12px;margin-top:4px;background:var(--bg)}
 .pv .pw{pointer-events:none}
-.ro{font-size:.8em;color:var(--mute);line-height:1.25;overflow-wrap:anywhere}
-.mt{font-size:.76em;color:var(--mute);line-height:1.25}
+.ro{font-size:.8em;color:var(--mute);line-height:1.35;overflow-wrap:anywhere}
+.rk{display:inline-block;white-space:nowrap;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:.55em;padding:.05em .6em;margin:0 .5em .15em 0;font-size:.95em}
+.ph{display:inline-flex;align-items:center;gap:.4em;align-self:flex-start;color:var(--info);font-weight:600;text-decoration:none;white-space:nowrap;font-size:.82em;padding:.1em 0}
+.ph .ic{width:1em;height:1em}
+.mt{font-size:.78em;color:var(--mute);line-height:1.25;display:flex;align-items:center;flex-wrap:wrap;gap:.2em .7em;margin-top:.15em}
+.by{display:inline-flex;align-items:center;gap:.4em;color:var(--ink);font-weight:600;min-width:0}
+.by i{font-style:normal;flex:none;width:1.55em;height:1.55em;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:.85em;font-weight:700;line-height:1}
 .act{display:flex;gap:.2em;align-items:center}
 .ib{background:transparent;color:var(--mute);padding:.35em;border-radius:.6em;line-height:0;border:0}
 .ib:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);filter:none}
@@ -289,6 +294,7 @@ const I = (n, c) => `<svg class="ic ${c || ''}"><use href="#i-${n}"/></svg>`;
 const okClr = c => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c);
 const randCode = () => { const a = new Uint8Array(6); crypto.getRandomValues(a); return Array.from(a, x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join(''); };
 function toast(t, ms){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 3500); }
+const hue = str => { let h = 0; for (const c of String(str)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 function ago(d){
   if (!d) return '';
   const now = new Date(), m = Math.round((now - d) / 60000), t = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
@@ -323,7 +329,7 @@ function openSettings(){
       <div class="seg" id="sth"><button data-th="auto">Авто</button><button data-th="light">Светлая</button><button data-th="dark">Тёмная</button></div></div>
     <div class="sr col"><div class="sl">Масштаб карточек<b id="sv"></b></div>
       <div class="sc"><button class="ghost" id="smin" aria-label="Меньше">A−</button><input type="range" id="srng" min="70" max="160" step="5"><button class="ghost" id="splus" aria-label="Больше">A+</button></div>
-      <div class="pv"><div class="pw in" style="font-size:calc(1rem * var(--u,1))"><div class="p"><span class="chk">${I('check')}</span><div class="tx"><div class="nm">Иванов И.И.</div><div class="ro">Должность · +7 900 000-00-00</div></div><span class="st">На месте</span></div></div></div></div>
+      <div class="pv"><div class="pw in" style="font-size:calc(1rem * var(--u,1))"><div class="p"><span class="chk">${I('check')}</span><div class="tx"><div class="nm">Иванов И.И.</div><div class="ro"><span class="rk">Майор</span>Начальник отдела</div></div></div></div></div></div>
     ${desk ? `<label class="sr"><span class="sl">Вписывать список в экран<small>Без прокрутки, размер подбирается сам</small></span><input type="checkbox" class="sw" id="sfit"></label>
     <div class="sr"><span class="sl">Полноэкранный режим</span><button class="ghost sm" id="sfs"></button></div>` : ''}
   </div>`, [
@@ -493,19 +499,18 @@ function renderPeople(){
   const dragOn = canDrag();
   $('cnt').innerHTML = people.length ? `<div class="meter"><b>На месте: ${inCnt} из ${people.length}</b><i><s style="width:${Math.round(inCnt / people.length * 100)}%"></s></i></div>` : '';
   $('people').innerHTML = list.length ? list.map(p => {
-    const ro = [p.rank, p.position].filter(Boolean).join(' · '), ph = p.phone ? (ro ? ' · ' : '') + esc(p.phone) : '';
-    const ts = p.ts && p.ts.toDate ? ago(p.ts.toDate()) : '', meta = [ts, p.by ? esc(p.by) : ''].filter(Boolean).join(' · ');
+    const ro = (p.rank ? `<span class="rk">${esc(p.rank)}</span>` : '') + (p.position ? esc(p.position) : ''), ph = p.phone ? `<a class="ph" href="${telHref(p.phone)}">${I('phone')}${esc(p.phone)}</a>` : '';
+    const ts = p.ts && p.ts.toDate ? ago(p.ts.toDate()) : '', byH = p.by ? `<span class="by"><i style="background:hsl(${hue(p.by)} 52% 42%)">${esc(([...p.by.trim()][0] || '?').toUpperCase())}</i>${esc(p.by)}</span>` : '', meta = [byH, ts ? `<span>${ts}</span>` : ''].filter(Boolean).join('');
     return `<div class="pw ${p.present ? 'in' : 'out'}${okClr(p.clr) ? ' cu' : ''}" data-pid="${p.id}"${okClr(p.clr) ? ` style="--pc:${p.clr}"` : ''}${dragOn ? ' draggable="true"' : ''}>
       <div class="p">
         ${dragOn ? `<span class="dh" title="Потяните, чтобы переместить">${I('grip')}</span>` : ''}
         <button class="chk" data-id="${p.id}" aria-label="Отметить">${p.present ? I('check') : ''}</button>
         <div class="tx">
           <div class="nm">${esc(p.name)}</div>
-          ${ro || ph ? `<div class="ro">${esc(ro)}${ph}</div>` : ''}
+          ${ro ? `<div class="ro">${ro}</div>` : ''}
+          ${ph}
           ${meta ? `<div class="mt">${meta}</div>` : ''}
         </div>
-        <div class="act">${isAdmin() ? `<button class="ib pal" data-clr="${p.id}" title="Цвет карточки">${I('palette')}</button>` : ''}<button class="ib" data-info="${p.id}" title="Информация">${I('info')}</button></div>
-        <span class="st">${p.present ? 'На месте' : 'Ушёл'}</span>
       </div>
       <div class="note" data-note="${p.id}">${p.note ? I('note') + ' ' + esc(p.note) : '+ примечание'}</div>
     </div>`;
@@ -560,11 +565,11 @@ function renderInfo(){
   if (!peopleLoaded) return;
   const q = ($('iq').value || '').trim().toLowerCase();
   const list = sortedPeople().filter(p => !q || [p.name, p.fio, p.rank, p.position, p.phone, p.info].join(' ').toLowerCase().includes(q));
-  $('ihint').textContent = isAdmin() ? 'Заполните данные кнопкой «Изменить». Звание, должность и телефон сразу появятся в карточке на вкладке «Список».' : '';
-  $('infolist').innerHTML = list.map(p => `<div class="icard"><h3><span>${esc(p.name)}</span>${isAdmin() ? `<button class="ghost sm" data-edit="${p.id}">${I('edit')} Изменить</button>` : ''}</h3><dl class="kv">${infoRows(p)}</dl></div>`).join('') || '<div class="box cnt">Ничего не найдено</div>';
+  $('ihint').textContent = isAdmin() ? 'Данные — кнопкой «Изменить», цвет карточки — палитрой. Звание, должность и телефон сразу появятся в карточке на вкладке «Список».' : '';
+  $('infolist').innerHTML = list.map(p => `<div class="icard"><h3><span>${esc(p.name)}</span>${isAdmin() ? `<button class="ghost sm" data-clr="${p.id}" title="Цвет карточки" aria-label="Цвет карточки">${I('palette')}</button><button class="ghost sm" data-edit="${p.id}">${I('edit')} Изменить</button>` : ''}</h3><dl class="kv">${infoRows(p)}</dl></div>`).join('') || '<div class="box cnt">Ничего не найдено</div>';
 }
 $('iq').addEventListener('input', renderInfo);
-$('infolist').onclick = e => { const b = e.target.closest('[data-edit]'); if (b) openEdit(b.dataset.edit); };
+$('infolist').onclick = e => { const c = e.target.closest('[data-clr]'); if (c) { openCustom(c.dataset.clr); return; } const b = e.target.closest('[data-edit]'); if (b) openEdit(b.dataset.edit); };
 function openInfo(id){
   const p = people.find(x => x.id === id); if (!p) return;
   const acts = [{ label: 'Закрыть', cls: 'ghost' }];
