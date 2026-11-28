@@ -50,7 +50,6 @@ input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;ma
 .md{background:var(--card);color:var(--ink);border-radius:16px 16px 0 0;padding:16px;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .chips button{color:var(--ink)}
-.bell{font-size:1.25rem;padding:2px 6px;flex:none}
 .btnl{display:block;text-align:center;text-decoration:none;background:var(--acc);color:var(--accfg);padding:12px;border-radius:10px;margin-bottom:8px}
 .toast{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));max-width:616px;margin:0 auto;background:#2b3340;color:#fff;padding:12px 14px;border-radius:12px;z-index:30;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 .log{padding:8px 0;border-bottom:1px solid var(--line);font-size:0.9375rem}
@@ -138,7 +137,7 @@ header small#who{flex:1;min-width:0;text-align:right;font-size:.82rem;line-heigh
 
 /* ---- перетаскивание и режим «на весь экран» (ПК) ---- */
 .pw{position:relative}
-.pw.dragok{cursor:grab}.pw.dragok .p{cursor:grab}
+.pw.dragok .p{user-select:none}.dh{color:var(--mute);cursor:grab;font-size:1.3rem;line-height:1;flex:none;padding:0 2px;user-select:none}.dh:hover{color:var(--ink)}
 .pw.dragging{opacity:.4}
 .pw.dropb:before,.pw.dropa:after{content:"";position:absolute;left:0;right:0;height:4px;border-radius:2px;background:var(--acc);z-index:3}
 .pw.dropb:before{top:-5px}.pw.dropa:after{bottom:-5px}
@@ -162,13 +161,13 @@ header small#who{flex:1;min-width:0;text-align:right;font-size:.82rem;line-heigh
   html.fit.tab-list #events{margin:0}
   html.fit.tab-list .ev{margin-bottom:6px;padding:6px 12px}
   html.fit.tab-list #people{display:grid;grid-auto-flow:column;gap:6px 10px;overflow:hidden}
-  html.fit.tab-list .pw{margin:0;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden;border-radius:10px}
+  html.fit.tab-list .pw{margin:0;min-height:0;min-width:0;display:flex;flex-direction:column;border-radius:10px}
   html.fit.tab-list .pw .p{flex:1;min-height:0;padding:4px 10px;gap:10px;width:auto}
   html.fit.tab-list .pw .chk{width:34px;height:34px;font-size:1.1rem;border-radius:9px}
-  html.fit.tab-list .pw .p .n{font-size:.98rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  html.fit.tab-list .pw .p .t{font-size:.72rem;line-height:1.25;white-space:nowrap}
+  html.fit.tab-list .pw .p .n{font-size:.98rem;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+  html.fit.tab-list .pw .p .t{font-size:.72rem;line-height:1.25}
   html.fit.tab-list .note{padding:1px 12px 3px 16px;font-size:.78rem;flex:none}
-  html.fit.tab-list .pw>.note>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html.fit.tab-list .pw>.note>span:first-child{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
   html.fit.tab-list .sk{display:none}
 }
 </style>
@@ -216,7 +215,7 @@ header small#who{flex:1;min-width:0;text-align:right;font-size:.82rem;line-heigh
   <section id="chat" class="hide">
     <div id="clist"></div>
     <div id="cview" class="hide">
-      <div class="chh"><b id="cname"></b><button class="ghost sm" id="cbell" title="Уведомления">🔔</button><button class="ghost sm hide" id="cmem" title="Участники">👥</button></div>
+      <div class="chh"><b id="cname"></b><button class="ghost sm hide" id="cmem" title="Участники">👥</button></div>
       <div id="cstat" class="cnt"></div>
       <div id="cmsgs"></div>
       <div class="cin"><input id="cmi" placeholder="Сообщение" maxlength="500" autocomplete="off"><button id="csend">➤</button></div>
@@ -231,9 +230,6 @@ header small#who{flex:1;min-width:0;text-align:right;font-size:.82rem;line-heigh
     <div class="box"><h2>Стиль списка</h2><div class="dens" id="dens"><button data-d="classic">Классический</button><button data-d="compact">Компактный</button></div></div>
     <div class="box"><h2>Цвет имени</h2><div id="namepre" style="font-size:1.1rem;margin-bottom:8px"></div><div class="sws" id="sws"></div><div style="display:flex;gap:8px;align-items:center"><input type="color" id="colpick" style="width:56px;height:40px;padding:2px;margin:0"><button class="ghost sm" id="colreset" style="color:var(--ink)">Сбросить цвет</button></div></div>
     <div class="box"><h2>Ранг и косметика</h2><div id="rankbox"></div></div>
-    <div class="box"><h2>Уведомления</h2>
-      <button class="ghost" id="suball" style="width:100%;color:var(--ink)">🔔 Уведомления обо всех</button>
-      <div id="pst" class="cnt" style="margin-top:8px"></div></div>
     <div class="box"><h2>Аккаунт</h2><button id="out" class="ghost" style="width:100%;color:var(--ink)">Выйти из аккаунта</button><div class="cnt" style="margin:8px 0 0">Версия: <span id="ver"></span></div></div>
   </section>
 
@@ -322,16 +318,6 @@ header small#who{flex:1;min-width:0;text-align:right;font-size:.82rem;line-heigh
 <div id="cam" class="ov hide"><div class="md"><h2 id="camt"></h2><p class="cnt" id="camx"></p><div id="camb"></div><button class="ghost" id="camc" style="width:100%;color:var(--ink)">Закрыть</button></div></div>
 <div id="cmm" class="ov hide"><div class="md"><h2>Участники чата</h2><div id="cmmb"></div><button class="ghost" id="cmmc" style="width:100%;margin-top:8px;color:var(--ink)">Закрыть</button></div></div>
 <div id="sm" class="ov hide"><div class="md"><h2 id="smt"></h2><div id="smb"></div><button class="ghost" id="smc" style="width:100%;margin-top:8px;color:var(--ink)">Закрыть</button></div></div>
-<div id="bm" class="ov hide"><div class="md">
-  <h2 id="bmt"></h2>
-  <p class="cnt" id="bhint"></p>
-  <p class="cnt" id="bstate"></p>
-  <a id="bsub" class="btnl" href="#">Подписаться в ntfy</a>
-  <button id="bcopy" class="ghost" style="width:100%;margin-bottom:8px;color:var(--ink)">Скопировать название канала</button>
-  <button id="btest" class="ghost" style="width:100%;margin-bottom:8px;color:var(--ink)">Отправить тест</button>
-  <button id="bunsub" class="ghost" style="width:100%;margin-bottom:8px;color:var(--ink)">Я уже подписан (отметить)</button>
-  <button id="bclose" style="width:100%">Закрыть</button>
-</div></div>
 <div id="cm" class="ov hide"><div class="md">
   <h2 id="cmt">Оформление карточки</h2>
   <div class="cprev" id="cpv"></div>
@@ -512,13 +498,6 @@ function startData(){
   subs.push(db.collection('events').orderBy('ts','desc').onSnapshot(s => { rd(s);
     events = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) })); renderEvents();
   }, () => {}));
-  subs.push(db.collection('config').doc('push').onSnapshot(d => { rd(d);
-    cfg = d.exists ? d.data() : null; renderStatus();
-    if (!d.exists && isAdmin()) {
-      const a = new Uint8Array(12); crypto.getRandomValues(a);
-      db.collection('config').doc('push').set({ prefix: Array.from(a, x => x.toString(16).padStart(2, '0')).join('') }).catch(() => {});
-    }
-  }, () => {}));
   subs.push(db.collection('stats').orderBy('count','desc').onSnapshot(s => { rd(s);
     stats = s.docs.map(d => ({ id: d.id, ...d.data() })); renderRating(); renderARate(); renderPeople(); renderEvents(); setWho(); renderRankBox();
   }, () => {}));
@@ -551,16 +530,14 @@ function renderPeople(){
   $('cnt').innerHTML = people.length ? `<span class="meter"><b>На месте: ${inCnt} из ${people.length}</b><i><s style="width:${Math.round(inCnt / people.length * 100)}%"></s></i></span>` : '';
   $('people').innerHTML = list.length ? list.map(p => `
     <div class="pw${dragOn ? ' dragok' : ''}${okClr(p.clr) ? ' cu' : ''}" data-pid="${p.id}"${okClr(p.clr) ? ` style="--pc:${p.clr}"` : ''}${dragOn ? ' draggable="true"' : ''}><div class="p ${p.present ? 'in' : 'out'}">
-      <button class="chk" data-id="${p.id}" aria-label="Отметить: ${esc(p.name)}">${p.present ? '✓' : ''}</button>
+      ${dragOn ? '<span class="dh" title="Потяните, чтобы переместить">⠿</span>' : ''}<button class="chk" data-id="${p.id}" aria-label="Отметить: ${esc(p.name)}">${p.present ? '✓' : ''}</button>
       <span class="n">${p.emo ? `<span class="emo">${esc(p.emo)}</span>` : ''}${esc(p.name)}</span>
       <span class="t"><span class="st">${p.present ? 'На месте' : 'Ушёл'}</span><br>${p.ts ? ago(p.ts.toDate()) : ''}${p.by ? ' · ' + nm(p.by) : ''}</span>
-    </div><div class="note" data-note="${p.id}"><span>${p.note ? '📝 ' + esc(p.note) : '+ примечание'}</span><span class="bell" data-bell="${p.id}" title="Уведомления">${isSub(p.id) ? '🔔' : '🔕'}</span></div></div>`).join('')
+    </div><div class="note" data-note="${p.id}"><span>${p.note ? '📝 ' + esc(p.note) : '+ примечание'}</span></div></div>`).join('')
     : '<div class="box">Список пуст. Админ может добавить фамилии на вкладке «Админ».</div>';
   try { fitLayout(); } catch (e) {}
 }
 $('people').onclick = async e => {
-  const bl = e.target.closest('.bell');
-  if (bl) { openBell(bl.dataset.bell); return; }
   const nt = e.target.closest('.note');
   if (nt && me) {
     if (me.viewOnly === true && me.role !== 'admin') { toast('У вас доступ только для просмотра'); return; }
@@ -575,7 +552,7 @@ $('people').onclick = async e => {
   batch.update(db.collection('people').doc(p.id), { present, ts: TS(), by: me.name, note: present ? '' : (p.note || '') });
   batch.set(db.collection('logs').doc(), { personId: p.id, name: p.name, present, ts: TS(), byUid: me.uid, byName: me.name });
   batch.set(db.collection('stats').doc(me.uid), { name: me.name, count: firebase.firestore.FieldValue.increment(1) }, { merge: true });
-  try { await batch.commit(); toast((present ? '✓ ' : '↩ ') + p.name + (present ? ' — на месте' : ' — ушёл'), 1800); push(p.id, p.name + (present ? ' — пришёл' : ' — ушёл'), 'Отметил: ' + me.name + (!present && p.note ? ' · ' + p.note : ''), present); } catch (err) { alert('Не удалось сохранить: ' + err.message); }
+  try { await batch.commit(); toast((present ? '✓ ' : '↩ ') + p.name + (present ? ' — на месте' : ' — ушёл'), 1800); } catch (err) { alert('Не удалось сохранить: ' + err.message); }
 };
 
 // ---------- админка ----------
@@ -630,64 +607,6 @@ $('clr').onclick = async () => {
 };
 
 function toast(t, ms){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 5000); }
-let cfg = null, bellTopic = '';
-const topic = id => 'ktm-' + cfg.prefix + '-' + id;
-let lastSt = null, bellId = null, mySubs = new Set();
-try { mySubs = new Set(JSON.parse(localStorage.getItem('mysubs') || '[]')); } catch (e) {}
-const saveSubs = () => { try { localStorage.setItem('mysubs', JSON.stringify([...mySubs])); } catch (e) {} };
-const isSub = id => mySubs.has(id) || mySubs.has('all');
-function sentToday(){ try { const d = JSON.parse(localStorage.getItem('sent') || '{}'); return d.day === new Date().toISOString().slice(0, 10) ? d.n : 0; } catch (e) { return 0; } }
-function bumpSent(n){ try { localStorage.setItem('sent', JSON.stringify({ day: new Date().toISOString().slice(0, 10), n: sentToday() + n })); } catch (e) {} }
-function renderStatus(){
-  const el = $('pst'); if (!el) return;
-  if (!cfg) { el.textContent = ''; return; }
-  const t = lastSt ? lastSt.t.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '';
-  el.textContent = (lastSt ? (lastSt.ok ? '✓ Уведомление ' : '⚠ Уведомление ') + lastSt.txt + ' в ' + t + ' · ' : '') + 'отправлено с этого телефона сегодня: ' + sentToday();
-}
-function setStatus(ok, txt){ lastSt = { ok, txt, t: new Date() }; renderStatus(); }
-function updateBellUi(){
-  $('suball').textContent = mySubs.has('all') ? '🔔 Уведомления обо всех ✓' : '🔔 Уведомления обо всех';
-  if (bellId) {
-    const on = mySubs.has(bellId);
-    $('bstate').textContent = on ? '✓ Подписка отмечена на этом телефоне. Чтобы убедиться, что уведомления доходят, нажмите «Отправить тест».' : 'Подписка не отмечена. Нажмите «Подписаться в ntfy».';
-    $('bunsub').textContent = on ? 'Снять отметку о подписке' : 'Я уже подписан (отметить)';
-  }
-}
-async function send(t, title, msg, present){
-  const r = await fetch('https://ntfy.sh', { method: 'POST', body: JSON.stringify({ topic: topic(t), title, message: msg, click: location.origin + location.pathname, priority: 4, tags: [present ? 'white_check_mark' : 'door'] }) });
-  if (r.status === 200) bumpSent(1);
-  return r;
-}
-function push(id, title, msg, present){
-  if (!cfg) return;
-  Promise.all([id, 'all'].map(t => send(t, title, msg, present).then(r => r.status, () => 0))).then(codes => {
-    if (codes.every(c => c === 200)) setStatus(true, 'отправлено');
-    else if (codes.includes(429)) setStatus(false, 'не отправлено: лимит ntfy');
-    else setStatus(false, 'не отправлено: нет связи с ntfy');
-  });
-}
-function openBell(id){
-  const pr = id === 'all' ? null : people.find(x => x.id === id);
-  $('bmt').textContent = id === 'all' ? 'Уведомления: все отметки' : id.startsWith('chat-') ? 'Уведомления: чат «' + ((chats[id.slice(5)] || {}).name || '') + '»' : 'Уведомления: ' + (pr ? pr.name : '');
-  const ok = !!cfg;
-  $('bsub').classList.toggle('hide', !ok); $('bcopy').classList.toggle('hide', !ok); $('btest').classList.toggle('hide', !ok); $('bunsub').classList.toggle('hide', !ok); bellId = id;
-  $('bhint').textContent = ok ? 'Нажмите «Подписаться в ntfy» и подтвердите подписку в приложении ntfy. Если ntfy не открылся: в ntfy нажмите «+» и вставьте скопированное название канала.' : 'Уведомления ещё не включены: админ должен один раз открыть приложение.';
-  if (ok) { bellTopic = topic(id); $('bsub').href = 'ntfy://ntfy.sh/' + bellTopic; }
-  updateBellUi(); $('bm').classList.remove('hide');
-}
-$('suball').onclick = () => openBell('all');
-$('bclose').onclick = () => $('bm').classList.add('hide');
-$('bsub').addEventListener('click', () => { if (bellId) { mySubs.add(bellId); saveSubs(); updateBellUi(); renderPeople(); } });
-$('bunsub').onclick = () => { if (!bellId) return; if (mySubs.has(bellId)) mySubs.delete(bellId); else mySubs.add(bellId); saveSubs(); updateBellUi(); renderPeople(); };
-$('btest').onclick = async () => {
-  if (!cfg || !bellId) return;
-  try {
-    const r = await send(bellId, 'Тест уведомлений', 'Если вы видите это, подписка работает', true);
-    toast(r.status === 200 ? 'Тест отправлен. Проверьте, пришло ли уведомление от ntfy.' : r.status === 429 ? 'Лимит ntfy исчерпан, тест не отправлен' : 'Ошибка отправки: ' + r.status);
-    renderStatus();
-  } catch (e) { toast('Нет связи с ntfy'); }
-};
-$('bcopy').onclick = async () => { try { await navigator.clipboard.writeText(bellTopic); toast('Название канала скопировано'); } catch (e) { prompt('Скопируйте название канала', bellTopic); } };
 const THEMES = [
   { id: 'auto', name: 'Авто', desc: 'Следует за системной темой', ico: 'A', dots: ['#1b2430', '#2a323d', '#3b82f6'] },
   { id: 'green', name: 'Зелёная', desc: 'Тёмный лес с зелёным акцентом', ico: '🌿', dots: ['#0b130e', '#121c15', '#b5de45'] },
@@ -797,19 +716,22 @@ let fitOn = (() => { try { return localStorage.getItem('fit') !== '0'; } catch (
 function fitLayout(){
   const on = fitOn && tab === 'list' && isDesk();
   rootEl.classList.toggle('fit', fitOn); rootEl.classList.toggle('tab-list', tab === 'list');
-  const box = $('people'); box.style.height = box.style.alignContent = ''; box.style.gridTemplateRows = box.style.gridTemplateColumns = '';
+  const box = $('people');
+  box.style.height = box.style.alignContent = box.style.overflowY = ''; box.style.gridTemplateRows = box.style.gridTemplateColumns = '';
   $('fitb').style.opacity = fitOn ? 1 : .55;
   if (!on) return;
   const n = box.querySelectorAll('.pw').length; if (!n) return;
   const top = box.getBoundingClientRect().top, H = Math.max(120, innerHeight - top - 8);
-  box.style.height = H + 'px';
-  const MINROW = 62, MAXROW = 84, GAP = 6, maxRows = Math.max(1, Math.floor((H + GAP) / (MINROW + GAP)));
-  const cols = Math.ceil(n / maxRows), rows = Math.ceil(n / cols);
-  box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
-  // если людей мало — карточки не растягиваем выше MAXROW; иначе делим всю высоту поровну
-  const fill = rows * MAXROW + (rows - 1) * GAP >= H;
-  box.style.gridTemplateRows = `repeat(${rows},${fill ? 'minmax(0,1fr)' : MAXROW + 'px'})`;
-  box.style.alignContent = fill ? 'stretch' : 'start';
+  box.style.height = H + 'px'; box.style.alignContent = 'start';
+  const maxCols = Math.max(1, Math.min(n, Math.floor(box.clientWidth / 230)));
+  let fits = false;
+  for (let cols = 1; cols <= maxCols; cols++) {
+    const rows = Math.ceil(n / cols);
+    box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+    box.style.gridTemplateRows = `repeat(${rows},auto)`;
+    if (box.scrollHeight <= H + 1) { fits = true; break; }
+  }
+  box.style.overflowY = fits ? 'hidden' : 'auto'; // если совсем не влезает даже в максимум колонок — разрешаем прокрутку
 }
 $('fitb').onclick = () => {
   fitOn = !fitOn; try { localStorage.setItem('fit', fitOn ? '1' : '0'); } catch (e) {}
@@ -857,7 +779,6 @@ $('evs').onclick = async () => {
   try {
     if (evId) await db.collection('events').doc(evId).update(data); else await db.collection('events').add(data);
     $('em').classList.add('hide');
-    if (cfg && !evId) send('all', title, text || 'Новое событие', false).catch(() => {});
   } catch (err) { alert('Не удалось сохранить: ' + err.message); }
 };
 $('evdel').onclick = async () => {
@@ -1036,7 +957,6 @@ function closeChat(){
   curChat = null; myBan = null; msgs = [];
   $('cview').classList.add('hide'); $('clist').classList.remove('hide'); $('cmm').classList.add('hide');
 }
-$('cbell').onclick = () => { if (curChat) openBell('chat-' + curChat); };
 function renderChatStat(){
   const act = banActiveOf(myBan), kick = act && myBan.kind === 'ban';
   $('cstat').textContent = act ? (kick ? '🚫 Вы удалены из этого чата.' : '🔇 Вы в муте ' + (myBan.until && myBan.until.toDate ? 'до ' + fmt(myBan.until.toDate()) : 'без срока') + '.') : '';
@@ -1057,8 +977,6 @@ async function sendMsg(){
   $('cmi').value = ''; const c = curChat;
   try {
     await db.collection('chats').doc(c).collection('msgs').add({ uid: me.uid, name: me.name, text, ts: TS(), exp: TSM(Date.now() + 864e5) });
-    const now = Date.now();
-    if (cfg && now - (lastChatPush[c] || 0) > 120000) { lastChatPush[c] = now; send('chat-' + c, (chats[c] || {}).name || 'Чат', me.name + ': ' + text.slice(0, 80), true).catch(() => {}); }
   } catch (err) { $('cmi').value = text; toast('Не отправлено: нет прав (мут/бан) или нет связи'); }
 }
 $('csend').onclick = sendMsg;
@@ -1229,11 +1147,11 @@ $('nms').onclick = async () => {
   const text = $('nmi').value.trim().slice(0, 80), b = db.batch();
   b.update(db.collection('people').doc(p.id), { note: text });
   b.set(db.collection('logs').doc(), { personId: p.id, name: p.name, kind: 'note', note: text, present: !!p.present, ts: TS(), byUid: me.uid, byName: me.name });
-  try { await b.commit(); $('nm').classList.add('hide'); push(p.id, p.name + ': примечание', (text || 'примечание убрано') + ' · ' + me.name, p.present); } catch (err) { alert('Не удалось сохранить: ' + err.message); }
+  try { await b.commit(); $('nm').classList.add('hide'); } catch (err) { alert('Не удалось сохранить: ' + err.message); }
 };
 
 mode(false);
-renderStatus(); updateBellUi(); applyTheme(); renderEvents(); applySettings(); $('ver').textContent = APP_VER;
+applyTheme(); renderEvents(); applySettings(); $('ver').textContent = APP_VER;
 $('q').addEventListener('input', renderPeople);
 setInterval(() => { if (!document.hidden && tab === 'list') renderPeople(); }, 60000);
 const setOff = () => $('off').classList.toggle('hide', navigator.onLine);
