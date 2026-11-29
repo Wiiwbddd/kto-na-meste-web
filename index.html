@@ -268,12 +268,14 @@ details.box[open]>summary{margin-bottom:10px}
     <!-- ЛОГИ -->
     <section id="v-logs" class="hide">
       <div class="box">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span class="cnt" id="lmeta" style="flex:1"></span><button class="ghost sm" id="lref">Обновить</button></div>
         <div id="lempty" class="cnt hide"></div>
         <div id="logbox"></div>
+        <button class="ghost sm hide" id="lmore" style="margin-top:10px">Показать ещё</button>
       </div>
       <div class="box hide" id="logclear">
         <h2>Очистка логов</h2>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Удалить записи старше <input id="days" type="number" min="0" value="30" style="width:80px"> дн. <button class="ghost sm danger" id="clr">Удалить</button></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Удалить записи старше <input id="days" type="number" min="0" value="7" style="width:80px"> дн. <button class="ghost sm danger" id="clr">Удалить</button></div>
         <div class="cnt" id="clrmsg"></div>
       </div>
     </section>
@@ -315,6 +317,8 @@ try { db.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (
 
 const $ = id => document.getElementById(id);
 const TS = () => firebase.firestore.FieldValue.serverTimestamp();
+const LOG_DAYS = 7, LOG_PAGE = 50, logCut = () => new Date(Date.now() - LOG_DAYS * 864e5), logExp = () => new Date(Date.now() + LOG_DAYS * 864e5);
+let logItems = [], logLast = null, logMore = false, logAt = 0, logBusy = false;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const I = (n, c) => `<svg class="ic ${c || ''}"><use href="#i-${n}"/></svg>`;
 const toEmail = v => v.includes('@') ? v : v.toLowerCase() + '@kto.invalid';
@@ -441,7 +445,7 @@ $('go').onclick = async () => {
 };
 $('pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
 
-function stopData(){ dataUnsubs.forEach(f => f()); dataUnsubs = []; Object.keys(tabSubs).forEach(stopTab); dataRole = null; }
+function stopData(){ dataUnsubs.forEach(f => f()); dataUnsubs = []; Object.keys(tabSubs).forEach(stopTab); dataRole = null; logItems = []; logLast = null; logMore = false; logAt = 0; }
 function stopTab(k){ if (tabSubs[k]) { tabSubs[k].forEach(f => f()); delete tabSubs[k]; } }
 
 auth.onAuthStateChanged(u => {
@@ -473,6 +477,7 @@ function startData(){
     users = s.docs.map(d => ({ id: d.id, ...d.data() })); renderUsers(); renderChrome();
   }));
   ensureForTab(tab);
+  if (isAdmin()) setTimeout(cleanOldLogs, 5000);
 }
 function ensureForTab(t){
   if (!me || me.pending) return;
@@ -480,20 +485,48 @@ function ensureForTab(t){
   if (t === 'admin' && isAdmin()) needInvites(); else stopTab('invites');
 }
 function needInvites(){ if (tabSubs.invites) return; tabSubs.invites = [db.collection('invites').onSnapshot(s => { invites = s.docs.map(d => ({ id: d.id, ...d.data() })); renderInvites(); }, () => {})]; }
-function needLogs(){
-  if (tabSubs.logs) return;
-  tabSubs.logs = [db.collection('logs').orderBy('ts', 'desc').limit(80).onSnapshot(s => {
-    const items = s.docs.map(d => d.data({ serverTimestamps: 'estimate' }));
-    $('lempty').classList.toggle('hide', items.length > 0); $('lempty').textContent = 'Записей пока нет';
-    let lastDay = '';
-    $('logbox').innerHTML = items.map(l => {
-      const d = l.ts && l.ts.toDate ? l.ts.toDate() : new Date(), dk = d.toDateString(), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
-      let sep = '';
-      if (dk !== lastDay) { lastDay = dk; sep = '<div class="dsep">' + (dk === now.toDateString() ? 'Сегодня' : dk === y.toDateString() ? 'Вчера' : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })) + '</div>'; }
-      const what = l.kind === 'note' ? (l.note ? I('note') + ' ' + esc(l.note) : 'убрал примечание') : (l.present ? '<span class="dot" style="background:var(--ok)"></span>пришёл' : '<span class="dot" style="background:var(--no)"></span>ушёл');
-      return sep + `<div class="log"><b>${esc(l.name)}</b> — ${what}<span class="lm">${d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })} · отметил: ${esc(l.byName)}</span></div>`;
-    }).join('');
-  }, () => {})];
+function needLogs(){ if (Date.now() - logAt > 30000) loadLogs(false); else renderLogs(); }
+async function loadLogs(more){
+  if (logBusy || !canLogs()) return; logBusy = true;
+  try {
+    let q = db.collection('logs').where('ts', '>=', logCut()).orderBy('ts', 'desc').limit(LOG_PAGE);
+    if (more && logLast) q = q.startAfter(logLast);
+    const sn = await q.get();
+    if (!more) logItems = [];
+    sn.docs.forEach(d => logItems.push(d.data({ serverTimestamps: 'estimate' })));
+    logLast = sn.docs.length ? sn.docs[sn.docs.length - 1] : (more ? logLast : null);
+    logMore = sn.docs.length === LOG_PAGE; logAt = Date.now();
+  } catch (e) { toast('Не удалось загрузить логи: ' + (e.code || e.message), 4000); }
+  logBusy = false; renderLogs();
+}
+function renderLogs(){
+  const items = logItems;
+  $('lempty').classList.toggle('hide', items.length > 0); $('lempty').textContent = logAt ? 'За ' + LOG_DAYS + ' дней записей нет' : 'Загрузка…';
+  $('lmeta').textContent = 'Логи за ' + LOG_DAYS + ' дней' + (logAt ? ' · обновлено ' + new Date(logAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '');
+  $('lmore').classList.toggle('hide', !logMore);
+  let lastDay = '';
+  $('logbox').innerHTML = items.map(l => {
+    const d = l.ts && l.ts.toDate ? l.ts.toDate() : new Date(), dk = d.toDateString(), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
+    let sep = '';
+    if (dk !== lastDay) { lastDay = dk; sep = '<div class="dsep">' + (dk === now.toDateString() ? 'Сегодня' : dk === y.toDateString() ? 'Вчера' : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })) + '</div>'; }
+    const what = l.kind === 'note' ? (l.note ? I('note') + ' ' + esc(l.note) : 'убрал примечание') : (l.present ? '<span class="dot" style="background:var(--ok)"></span>пришёл' : '<span class="dot" style="background:var(--no)"></span>ушёл');
+    return sep + `<div class="log"><b>${esc(l.name)}</b> — ${what}<span class="lm">${d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })} · отметил: ${esc(l.byName)}</span></div>`;
+  }).join('');
+}
+$('lref').onclick = () => { if (Date.now() - logAt > 5000) loadLogs(false); };
+$('lmore').onclick = () => loadLogs(true);
+// автоудаление: админ раз в сутки стирает записи старше LOG_DAYS (читаются только устаревшие)
+async function cleanOldLogs(){
+  if (!isAdmin() || Date.now() - (+lsGet('logclean', '0')) < 864e5) return;
+  lsSet('logclean', String(Date.now()));
+  try {
+    for (let i = 0; i < 5; i++) {
+      const sn = await db.collection('logs').where('ts', '<', logCut()).limit(400).get();
+      if (!sn.size) break;
+      const b = db.batch(); sn.docs.forEach(x => b.delete(x.ref)); await b.commit();
+      if (sn.size < 400) break;
+    }
+  } catch (e) { lsSet('logclean', '0'); }
 }
 
 // ---------- шапка, вкладки ----------
@@ -563,7 +596,7 @@ $('people').onclick = async e => {
   try { if (navigator.vibrate) navigator.vibrate(30); } catch (x) {}
   const present = !p.present, batch = db.batch();
   batch.update(db.collection('people').doc(p.id), { present, ts: TS(), by: me.name, note: present ? '' : (p.note || '') });
-  batch.set(db.collection('logs').doc(), { personId: p.id, name: p.name, present, ts: TS(), byUid: me.uid, byName: me.name });
+  batch.set(db.collection('logs').doc(), { personId: p.id, name: p.name, present, ts: TS(), exp: logExp(), byUid: me.uid, byName: me.name });
   try { await batch.commit(); } catch (err) { alert('Не удалось сохранить: ' + err.message); }
 };
 $('people').addEventListener('contextmenu', e => { if (!isAdmin()) return; const w = e.target.closest('.pw[data-pid]'); if (!w) return; e.preventDefault(); openCustom(w.dataset.pid); });
@@ -577,7 +610,7 @@ function openNote(id){
     { label: 'Сохранить', fn: async () => {
       const text = $('nmi').value.trim().slice(0, 120), b = db.batch();
       b.update(db.collection('people').doc(p.id), { note: text });
-      b.set(db.collection('logs').doc(), { personId: p.id, name: p.name, kind: 'note', note: text, present: !!p.present, ts: TS(), byUid: me.uid, byName: me.name });
+      b.set(db.collection('logs').doc(), { personId: p.id, name: p.name, kind: 'note', note: text, present: !!p.present, ts: TS(), exp: logExp(), byUid: me.uid, byName: me.name });
       await b.commit();
     } }
   ]);
@@ -797,7 +830,7 @@ $('clr').onclick = async () => {
   const cut = new Date(Date.now() - d * 864e5);
   const s = await db.collection('logs').where('ts', '<', cut).get();
   for (let i = 0; i < s.docs.length; i += 400) { const b = db.batch(); s.docs.slice(i, i + 400).forEach(x => b.delete(x.ref)); await b.commit(); }
-  $('clrmsg').textContent = 'Удалено записей: ' + s.size;
+  $('clrmsg').textContent = 'Удалено записей: ' + s.size; logAt = 0; loadLogs(false);
 };
 
 mode(false);
