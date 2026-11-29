@@ -188,6 +188,7 @@ details.box[open]>summary{margin-bottom:10px}
   html.fit.on-list .srch input{padding-top:6px;padding-bottom:6px}
   html.fit.on-list #people{grid-auto-flow:column;gap:.4em .7em;overflow:hidden}
   html.fit.on-list .sk{display:none}
+  html.fit.on-list .pw{min-height:min-content}
   html.fit.on-list .p{padding:.3em .6em}
 }
 </style>
@@ -200,7 +201,6 @@ details.box[open]>summary{margin-bottom:10px}
 <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></symbol>
 <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".6"/><circle cx="17.5" cy="10.5" r=".6"/><circle cx="8.5" cy="7.5" r=".6"/><circle cx="6.5" cy="12.5" r=".6"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1-.3-.3-.5-.6-.5-1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.9-4.5-9-10-9z"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
-<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
 <symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
 <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
@@ -214,7 +214,6 @@ details.box[open]>summary{margin-bottom:10px}
   <div class="brand"><span class="logo"><svg class="ic"><use href="#i-check"/></svg></span>Кто на месте</div>
   <span class="who" id="who"></span>
   <button class="hb" id="setb" title="Настройки" aria-label="Настройки"><svg class="ic"><use href="#i-gear"/></svg></button>
-  <button class="hb hide" id="out" title="Выйти"><svg class="ic"><use href="#i-logout"/></svg></button>
 </header>
 
 <!-- вход / регистрация -->
@@ -361,6 +360,7 @@ function openSettings(){
       <div class="pv"><div class="pw in" style="font-size:calc(1rem * var(--u,1))"><div class="p"><span class="chk">${I('check')}</span><div class="tx"><div class="nm">Иванов И.И.</div><div class="ro"><span class="rk">Майор</span>Начальник отдела</div></div></div></div></div></div>
     ${desk ? `<label class="sr"><span class="sl">Вписывать список в экран<small>Без прокрутки, размер подбирается сам</small></span><input type="checkbox" class="sw" id="sfit"></label>
     <div class="sr"><span class="sl">Полноэкранный режим</span><button class="ghost sm" id="sfs"></button></div>` : ''}
+    ${auth.currentUser ? `<div class="sr"><span class="sl">Аккаунт</span><button class="ghost danger sm" id="sout">Выйти</button></div>` : ''}
   </div>`, [
     { label: 'Сбросить масштаб', cls: 'ghost', fn: () => { uiScale = 1; lsSet('scale', 1); applyScale(); sync(); renderPeople(); return false; } },
     { label: 'Готово' }
@@ -379,6 +379,7 @@ function openSettings(){
     $('sfit').onchange = () => { fitOn = $('sfit').checked; lsSet('fit', fitOn ? '1' : '0'); renderPeople(); };
     $('sfs').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch (e) {} setTimeout(sync, 100); };
   }
+  if (auth.currentUser) $('sout').onclick = () => { if (confirm('Выйти из аккаунта?')) { closeDlg(); auth.signOut(); } };
   sync();
 }
 $('setb').onclick = openSettings;
@@ -439,7 +440,6 @@ $('go').onclick = async () => {
   }
 };
 $('pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
-$('out').onclick = () => auth.signOut();
 
 function stopData(){ dataUnsubs.forEach(f => f()); dataUnsubs = []; Object.keys(tabSubs).forEach(stopTab); dataRole = null; }
 function stopTab(k){ if (tabSubs[k]) { tabSubs[k].forEach(f => f()); delete tabSubs[k]; } }
@@ -448,9 +448,9 @@ auth.onAuthStateChanged(u => {
   unsubs.forEach(f => f()); unsubs = []; stopData(); peopleLoaded = false; me = null;
   if (!u) {
     $('auth').classList.remove('hide'); $('app').classList.add('hide'); $('pending').classList.add('hide');
-    $('out').classList.add('hide'); $('who').textContent = ''; return;
+    $('who').textContent = ''; return;
   }
-  $('auth').classList.add('hide'); $('out').classList.remove('hide');
+  $('auth').classList.add('hide');
   unsubs.push(db.collection('users').doc(u.uid).onSnapshot(s => {
     me = s.exists ? { uid: u.uid, ...s.data() } : { uid: u.uid, name: u.email, role: 'user', canLogs: false };
     me.pending = !s.exists || s.data().approved === false;
@@ -698,7 +698,7 @@ function fitLayout(){
     for (let cols = 1; cols <= mc; cols++) {
       const rows = Math.ceil(n / cols);
       box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
-      box.style.gridTemplateRows = `repeat(${rows},auto)`;
+      box.style.gridTemplateRows = `repeat(${rows},max-content)`;
       if (box.scrollHeight <= H + 1) { fits = true; break; }
     }
   }
