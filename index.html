@@ -28,6 +28,7 @@ textarea{resize:vertical;min-height:84px}
 label.f{display:block;font-size:.82rem;color:var(--mute);margin:12px 0 4px;font-weight:600}
 .ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.2em}
 /* шапка */
+.net{background:var(--no);color:#fff;text-align:center;font-size:13px;padding:6px 12px}
 header.bar{position:sticky;top:0;z-index:20;background:var(--head);color:#fff;display:flex;align-items:center;gap:6px;padding:10px 16px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.08rem;margin-right:auto}
 .logo{width:30px;height:30px;border-radius:9px;background:#2fbf71;display:grid;place-items:center}
@@ -182,6 +183,7 @@ details.box[open]>summary{margin-bottom:10px}
   html.fit.on-list,html.fit.on-list body{height:100%;overflow:hidden}
   html.fit.on-list main{max-width:none;padding:4px 12px 8px}
   html.fit.on-list header.bar{padding:6px 14px}
+  html.fit.on-list .net{padding:3px 12px;font-size:12px}
   html.fit.on-list .tabs{padding:6px 12px 0;max-width:none}
   html.fit.on-list .meter{margin:2px 0 6px}
   html.fit.on-list .bar2{margin-bottom:6px}
@@ -215,6 +217,7 @@ details.box[open]>summary{margin-bottom:10px}
   <span class="who" id="who"></span>
   <button class="hb" id="setb" title="Настройки" aria-label="Настройки"><svg class="ic"><use href="#i-gear"/></svg></button>
 </header>
+<div id="net" class="net hide" role="status"></div>
 
 <!-- вход / регистрация -->
 <div id="auth" class="authwrap hide">
@@ -319,6 +322,8 @@ const $ = id => document.getElementById(id);
 const TS = () => firebase.firestore.FieldValue.serverTimestamp();
 const LOG_DAYS = 7, LOG_PAGE = 50, logCut = () => new Date(Date.now() - LOG_DAYS * 864e5), logExp = () => new Date(Date.now() + LOG_DAYS * 864e5);
 let logItems = [], logLast = null, logMore = false, logAt = 0, logBusy = false;
+let netDown = !navigator.onLine, netStale = false, staleTimer = 0, lastSync = 0, lastSyncSave = 0;
+try { lastSync = +localStorage.getItem('syncAt') || 0; } catch (e) {}
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const I = (n, c) => `<svg class="ic ${c || ''}"><use href="#i-${n}"/></svg>`;
 const toEmail = v => v.includes('@') ? v : v.toLowerCase() + '@kto.invalid';
@@ -347,6 +352,29 @@ const canEdit = () => me && (me.role === 'admin' || me.viewOnly !== true);
 function resolvedTheme(){ let t = 'auto'; try { t = localStorage.getItem('theme') || 'auto'; } catch (e) {} return t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t; }
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+// ---------- нет связи ----------
+function fmtSync(t){
+  const d = new Date(t), hm = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === new Date().toDateString() ? hm : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + ' ' + hm;
+}
+function netRender(){
+  const el = $('net'), off = netDown || netStale;
+  el.classList.toggle('hide', !off);
+  if (off) el.textContent = 'Нет связи — ' + (lastSync ? 'данные актуальны на ' + fmtSync(lastSync) : 'данные могут быть устаревшими') + '. Отметки отправятся, когда появится сеть.';
+}
+// вызывается на каждом ответе по списку людей: fromCache = сервер недоступен
+function netSnap(sn){
+  if (sn.metadata.fromCache) {
+    if (!staleTimer && !netStale) staleTimer = setTimeout(() => { staleTimer = 0; netStale = true; netRender(); }, 4000);
+  } else {
+    clearTimeout(staleTimer); staleTimer = 0; netStale = false; lastSync = Date.now();
+    if (lastSync - lastSyncSave > 60000) { lsSet('syncAt', String(lastSync)); lastSyncSave = lastSync; }
+    netRender();
+  }
+}
+addEventListener('offline', () => { netDown = true; netRender(); });
+addEventListener('online', () => { netDown = false; netRender(); });
+netRender();
 let uiScale = Math.min(1.6, Math.max(.7, parseFloat(lsGet('scale', '1')) || 1));
 function applyScale(){ document.documentElement.style.setProperty('--u', uiScale); }
 function applyTheme(){ document.documentElement.setAttribute('data-theme', resolvedTheme()); }
@@ -445,7 +473,7 @@ $('go').onclick = async () => {
 };
 $('pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
 
-function stopData(){ dataUnsubs.forEach(f => f()); dataUnsubs = []; Object.keys(tabSubs).forEach(stopTab); dataRole = null; logItems = []; logLast = null; logMore = false; logAt = 0; }
+function stopData(){ dataUnsubs.forEach(f => f()); dataUnsubs = []; Object.keys(tabSubs).forEach(stopTab); dataRole = null; logItems = []; logLast = null; logMore = false; logAt = 0; clearTimeout(staleTimer); staleTimer = 0; netStale = false; netRender(); }
 function stopTab(k){ if (tabSubs[k]) { tabSubs[k].forEach(f => f()); delete tabSubs[k]; } }
 
 auth.onAuthStateChanged(u => {
@@ -469,7 +497,9 @@ auth.onAuthStateChanged(u => {
 // ---------- данные ----------
 function startData(){
   stopData(); dataRole = me.role;
-  dataUnsubs.push(db.collection('people').orderBy('name').onSnapshot(s => {
+  dataUnsubs.push(db.collection('people').orderBy('name').onSnapshot({ includeMetadataChanges: true }, s => {
+    netSnap(s);
+    if (!s.docChanges().length && peopleLoaded) return;
     people = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) })); peopleLoaded = true;
     renderPeople(); renderInfo(); renderAdminPeople();
   }));
@@ -738,7 +768,7 @@ function fitLayout(){
   box.style.overflowY = fits ? 'hidden' : 'auto';
 }
 addEventListener('resize', () => { try { fitLayout(); } catch (e) {} });
-try { const ro = new ResizeObserver(() => fitLayout()); ['cnt', 'bar2', 'tabs'].forEach(i => ro.observe($(i))); ro.observe(document.querySelector('header')); } catch (e) {}
+try { const ro = new ResizeObserver(() => fitLayout()); ['cnt', 'bar2', 'tabs'].forEach(i => ro.observe($(i))); ro.observe(document.querySelector('header')); ro.observe($('net')); } catch (e) {}
 
 // ---------- админка ----------
 function removeUser(u){
