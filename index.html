@@ -25,10 +25,16 @@ button.danger{color:var(--no)}
 input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;outline:0;transition:border-color .15s,box-shadow .15s}
 input:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
 textarea{resize:vertical;min-height:84px}
+select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;outline:0}
+select:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.ck{display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer}
+.ck input{width:auto;flex:none}
+.tag.nr{background:color-mix(in srgb,var(--info) 18%,transparent);color:var(--info)}
+.tag.dr{background:var(--okbg);color:var(--ok)}
+#igrp small{opacity:.7;font-weight:600;margin-left:3px}
 label.f{display:block;font-size:.82rem;color:var(--mute);margin:12px 0 4px;font-weight:600}
 .ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.2em}
 /* шапка */
-.net{background:var(--no);color:#fff;text-align:center;font-size:13px;padding:6px 12px}
 header.bar{position:sticky;top:0;z-index:20;background:var(--head);color:#fff;display:flex;align-items:center;gap:6px;padding:10px 16px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.08rem;margin-right:auto}
 .logo{width:30px;height:30px;border-radius:9px;background:#2fbf71;display:grid;place-items:center}
@@ -175,7 +181,6 @@ details.box[open]>summary{margin-bottom:10px}
 @media (max-width:699px){
   header.bar{padding:9px 12px}.who{display:none}
   main{padding:8px 12px 24px}.tabs{padding:10px 12px 2px}
-  .tabs button{flex:1 1 auto;padding:9px 8px;font-size:.92rem}
   #people{font-size:calc(1.04rem * var(--u,1))}
   .igrid{grid-template-columns:1fr}
 }
@@ -184,14 +189,12 @@ details.box[open]>summary{margin-bottom:10px}
   html.fit.on-list,html.fit.on-list body{height:100%;overflow:hidden}
   html.fit.on-list main{max-width:none;padding:4px 12px 8px}
   html.fit.on-list header.bar{padding:6px 14px}
-  html.fit.on-list .net{padding:3px 12px;font-size:12px}
   html.fit.on-list .tabs{padding:6px 12px 0;max-width:none}
   html.fit.on-list .meter{margin:2px 0 6px}
   html.fit.on-list .bar2{margin-bottom:6px}
   html.fit.on-list .srch input{padding-top:6px;padding-bottom:6px}
   html.fit.on-list #people{grid-auto-flow:column;gap:.4em .7em;overflow:hidden}
   html.fit.on-list .sk{display:none}
-  html.fit.on-list .pw{min-height:min-content}
   html.fit.on-list .p{padding:.3em .6em}
 }
 </style>
@@ -204,6 +207,7 @@ details.box[open]>summary{margin-bottom:10px}
 <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></symbol>
 <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".6"/><circle cx="17.5" cy="10.5" r=".6"/><circle cx="8.5" cy="7.5" r=".6"/><circle cx="6.5" cy="12.5" r=".6"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1-.3-.3-.5-.6-.5-1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.9-4.5-9-10-9z"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
 <symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
 <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
@@ -217,8 +221,8 @@ details.box[open]>summary{margin-bottom:10px}
   <div class="brand"><span class="logo"><svg class="ic"><use href="#i-check"/></svg></span>Кто на месте</div>
   <span class="who" id="who"></span>
   <button class="hb" id="setb" title="Настройки" aria-label="Настройки"><svg class="ic"><use href="#i-gear"/></svg></button>
+  <button class="hb hide" id="out" title="Выйти"><svg class="ic"><use href="#i-logout"/></svg></button>
 </header>
-<div id="net" class="net hide" role="status"></div>
 
 <!-- вход / регистрация -->
 <div id="auth" class="authwrap hide">
@@ -264,7 +268,7 @@ details.box[open]>summary{margin-bottom:10px}
 
     <!-- ИНФОРМАЦИЯ -->
     <section id="v-info" class="hide">
-      <div class="bar2"><div class="srch"><svg class="ic"><use href="#i-search"/></svg><input id="iq" placeholder="Поиск" autocomplete="off"></div></div>
+      <div class="bar2"><div class="srch"><svg class="ic"><use href="#i-search"/></svg><input id="iq" placeholder="Поиск" autocomplete="off"></div><div class="seg" id="igrp"></div><button class="sm hide" id="igadd"></button></div>
       <p class="cnt" id="ihint"></p>
       <div class="igrid" id="infolist"></div>
     </section>
@@ -272,14 +276,12 @@ details.box[open]>summary{margin-bottom:10px}
     <!-- ЛОГИ -->
     <section id="v-logs" class="hide">
       <div class="box">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span class="cnt" id="lmeta" style="flex:1"></span><button class="ghost sm" id="lref">Обновить</button></div>
         <div id="lempty" class="cnt hide"></div>
         <div id="logbox"></div>
-        <button class="ghost sm hide" id="lmore" style="margin-top:10px">Показать ещё</button>
       </div>
       <div class="box hide" id="logclear">
         <h2>Очистка логов</h2>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Удалить записи старше <input id="days" type="number" min="0" value="7" style="width:80px"> дн. <button class="ghost sm danger" id="clr">Удалить</button></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Удалить записи старше <input id="days" type="number" min="0" value="30" style="width:80px"> дн. <button class="ghost sm danger" id="clr">Удалить</button></div>
         <div class="cnt" id="clrmsg"></div>
       </div>
     </section>
@@ -321,10 +323,6 @@ try { db.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (
 
 const $ = id => document.getElementById(id);
 const TS = () => firebase.firestore.FieldValue.serverTimestamp();
-const LOG_DAYS = 7, LOG_PAGE = 50, logCut = () => new Date(Date.now() - LOG_DAYS * 864e5), logExp = () => new Date(Date.now() + LOG_DAYS * 864e5);
-let logItems = [], logLast = null, logMore = false, logAt = 0, logBusy = false;
-let netDown = !navigator.onLine, netStale = false, staleTimer = 0, lastSync = 0, lastSyncSave = 0;
-try { lastSync = +localStorage.getItem('syncAt') || 0; } catch (e) {}
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const I = (n, c) => `<svg class="ic ${c || ''}"><use href="#i-${n}"/></svg>`;
 const toEmail = v => v.includes('@') ? v : v.toLowerCase() + '@kto.invalid';
@@ -353,29 +351,6 @@ const canEdit = () => me && (me.role === 'admin' || me.viewOnly !== true);
 function resolvedTheme(){ let t = 'auto'; try { t = localStorage.getItem('theme') || 'auto'; } catch (e) {} return t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t; }
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-// ---------- нет связи ----------
-function fmtSync(t){
-  const d = new Date(t), hm = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-  return d.toDateString() === new Date().toDateString() ? hm : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + ' ' + hm;
-}
-function netRender(){
-  const el = $('net'), off = netDown || netStale;
-  el.classList.toggle('hide', !off);
-  if (off) el.textContent = 'Нет связи — ' + (lastSync ? 'данные актуальны на ' + fmtSync(lastSync) : 'данные могут быть устаревшими') + '. Отметки отправятся, когда появится сеть.';
-}
-// вызывается на каждом ответе по списку людей: fromCache = сервер недоступен
-function netSnap(sn){
-  if (sn.metadata.fromCache) {
-    if (!staleTimer && !netStale) staleTimer = setTimeout(() => { staleTimer = 0; netStale = true; netRender(); }, 4000);
-  } else {
-    clearTimeout(staleTimer); staleTimer = 0; netStale = false; lastSync = Date.now();
-    if (lastSync - lastSyncSave > 60000) { lsSet('syncAt', String(lastSync)); lastSyncSave = lastSync; }
-    netRender();
-  }
-}
-addEventListener('offline', () => { netDown = true; netRender(); });
-addEventListener('online', () => { netDown = false; netRender(); });
-netRender();
 let uiScale = Math.min(1.6, Math.max(.7, parseFloat(lsGet('scale', '1')) || 1));
 function applyScale(){ document.documentElement.style.setProperty('--u', uiScale); }
 function applyTheme(){ document.documentElement.setAttribute('data-theme', resolvedTheme()); }
@@ -393,7 +368,6 @@ function openSettings(){
       <div class="pv"><div class="pw in" style="font-size:calc(1rem * var(--u,1))"><div class="p"><span class="chk">${I('check')}</span><div class="tx"><div class="nm">Иванов И.И.</div><div class="ro"><span class="rk">Майор</span>Начальник отдела</div></div></div></div></div></div>
     ${desk ? `<label class="sr"><span class="sl">Вписывать список в экран<small>Без прокрутки, размер подбирается сам</small></span><input type="checkbox" class="sw" id="sfit"></label>
     <div class="sr"><span class="sl">Полноэкранный режим</span><button class="ghost sm" id="sfs"></button></div>` : ''}
-    ${auth.currentUser ? `<div class="sr"><span class="sl">Аккаунт</span><button class="ghost danger sm" id="sout">Выйти</button></div>` : ''}
   </div>`, [
     { label: 'Сбросить масштаб', cls: 'ghost', fn: () => { uiScale = 1; lsSet('scale', 1); applyScale(); sync(); renderPeople(); return false; } },
     { label: 'Готово' }
@@ -412,7 +386,6 @@ function openSettings(){
     $('sfit').onchange = () => { fitOn = $('sfit').checked; lsSet('fit', fitOn ? '1' : '0'); renderPeople(); };
     $('sfs').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch (e) {} setTimeout(sync, 100); };
   }
-  if (auth.currentUser) $('sout').onclick = () => { if (confirm('Выйти из аккаунта?')) { closeDlg(); auth.signOut(); } };
   sync();
 }
 $('setb').onclick = openSettings;
@@ -473,17 +446,18 @@ $('go').onclick = async () => {
   }
 };
 $('pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
+$('out').onclick = () => auth.signOut();
 
-function stopData(){ dataUnsubs.forEach(f => f()); dataUnsubs = []; Object.keys(tabSubs).forEach(stopTab); dataRole = null; logItems = []; logLast = null; logMore = false; logAt = 0; clearTimeout(staleTimer); staleTimer = 0; netStale = false; netRender(); }
+function stopData(){ dataUnsubs.forEach(f => f()); dataUnsubs = []; Object.keys(tabSubs).forEach(stopTab); dataRole = null; }
 function stopTab(k){ if (tabSubs[k]) { tabSubs[k].forEach(f => f()); delete tabSubs[k]; } }
 
 auth.onAuthStateChanged(u => {
   unsubs.forEach(f => f()); unsubs = []; stopData(); peopleLoaded = false; me = null;
   if (!u) {
     $('auth').classList.remove('hide'); $('app').classList.add('hide'); $('pending').classList.add('hide');
-    $('who').textContent = ''; return;
+    $('out').classList.add('hide'); $('who').textContent = ''; return;
   }
-  $('auth').classList.add('hide');
+  $('auth').classList.add('hide'); $('out').classList.remove('hide');
   unsubs.push(db.collection('users').doc(u.uid).onSnapshot(s => {
     me = s.exists ? { uid: u.uid, ...s.data() } : { uid: u.uid, name: u.email, role: 'user', canLogs: false };
     me.pending = !s.exists || s.data().approved === false;
@@ -498,9 +472,7 @@ auth.onAuthStateChanged(u => {
 // ---------- данные ----------
 function startData(){
   stopData(); dataRole = me.role;
-  dataUnsubs.push(db.collection('people').orderBy('name').onSnapshot({ includeMetadataChanges: true }, s => {
-    netSnap(s);
-    if (!s.docChanges().length && peopleLoaded) return;
+  dataUnsubs.push(db.collection('people').orderBy('name').onSnapshot(s => {
     people = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) })); peopleLoaded = true;
     renderPeople(); renderInfo(); renderAdminPeople();
   }));
@@ -508,7 +480,6 @@ function startData(){
     users = s.docs.map(d => ({ id: d.id, ...d.data() })); renderUsers(); renderChrome();
   }));
   ensureForTab(tab);
-  if (isAdmin()) setTimeout(cleanOldLogs, 5000);
 }
 function ensureForTab(t){
   if (!me || me.pending) return;
@@ -516,48 +487,20 @@ function ensureForTab(t){
   if (t === 'admin' && isAdmin()) needInvites(); else stopTab('invites');
 }
 function needInvites(){ if (tabSubs.invites) return; tabSubs.invites = [db.collection('invites').onSnapshot(s => { invites = s.docs.map(d => ({ id: d.id, ...d.data() })); renderInvites(); }, () => {})]; }
-function needLogs(){ if (Date.now() - logAt > 30000) loadLogs(false); else renderLogs(); }
-async function loadLogs(more){
-  if (logBusy || !canLogs()) return; logBusy = true;
-  try {
-    let q = db.collection('logs').where('ts', '>=', logCut()).orderBy('ts', 'desc').limit(LOG_PAGE);
-    if (more && logLast) q = q.startAfter(logLast);
-    const sn = await q.get();
-    if (!more) logItems = [];
-    sn.docs.forEach(d => logItems.push(d.data({ serverTimestamps: 'estimate' })));
-    logLast = sn.docs.length ? sn.docs[sn.docs.length - 1] : (more ? logLast : null);
-    logMore = sn.docs.length === LOG_PAGE; logAt = Date.now();
-  } catch (e) { toast('Не удалось загрузить логи: ' + (e.code || e.message), 4000); }
-  logBusy = false; renderLogs();
-}
-function renderLogs(){
-  const items = logItems;
-  $('lempty').classList.toggle('hide', items.length > 0); $('lempty').textContent = logAt ? 'За ' + LOG_DAYS + ' дней записей нет' : 'Загрузка…';
-  $('lmeta').textContent = 'Логи за ' + LOG_DAYS + ' дней' + (logAt ? ' · обновлено ' + new Date(logAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '');
-  $('lmore').classList.toggle('hide', !logMore);
-  let lastDay = '';
-  $('logbox').innerHTML = items.map(l => {
-    const d = l.ts && l.ts.toDate ? l.ts.toDate() : new Date(), dk = d.toDateString(), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
-    let sep = '';
-    if (dk !== lastDay) { lastDay = dk; sep = '<div class="dsep">' + (dk === now.toDateString() ? 'Сегодня' : dk === y.toDateString() ? 'Вчера' : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })) + '</div>'; }
-    const what = l.kind === 'note' ? (l.note ? I('note') + ' ' + esc(l.note) : 'убрал примечание') : (l.present ? '<span class="dot" style="background:var(--ok)"></span>пришёл' : '<span class="dot" style="background:var(--no)"></span>ушёл');
-    return sep + `<div class="log"><b>${esc(l.name)}</b> — ${what}<span class="lm">${d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })} · отметил: ${esc(l.byName)}</span></div>`;
-  }).join('');
-}
-$('lref').onclick = () => { if (Date.now() - logAt > 5000) loadLogs(false); };
-$('lmore').onclick = () => loadLogs(true);
-// автоудаление: админ раз в сутки стирает записи старше LOG_DAYS (читаются только устаревшие)
-async function cleanOldLogs(){
-  if (!isAdmin() || Date.now() - (+lsGet('logclean', '0')) < 864e5) return;
-  lsSet('logclean', String(Date.now()));
-  try {
-    for (let i = 0; i < 5; i++) {
-      const sn = await db.collection('logs').where('ts', '<', logCut()).limit(400).get();
-      if (!sn.size) break;
-      const b = db.batch(); sn.docs.forEach(x => b.delete(x.ref)); await b.commit();
-      if (sn.size < 400) break;
-    }
-  } catch (e) { lsSet('logclean', '0'); }
+function needLogs(){
+  if (tabSubs.logs) return;
+  tabSubs.logs = [db.collection('logs').orderBy('ts', 'desc').limit(80).onSnapshot(s => {
+    const items = s.docs.map(d => d.data({ serverTimestamps: 'estimate' }));
+    $('lempty').classList.toggle('hide', items.length > 0); $('lempty').textContent = 'Записей пока нет';
+    let lastDay = '';
+    $('logbox').innerHTML = items.map(l => {
+      const d = l.ts && l.ts.toDate ? l.ts.toDate() : new Date(), dk = d.toDateString(), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
+      let sep = '';
+      if (dk !== lastDay) { lastDay = dk; sep = '<div class="dsep">' + (dk === now.toDateString() ? 'Сегодня' : dk === y.toDateString() ? 'Вчера' : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })) + '</div>'; }
+      const what = l.kind === 'note' ? (l.note ? I('note') + ' ' + esc(l.note) : 'убрал примечание') : (l.present ? '<span class="dot" style="background:var(--ok)"></span>пришёл' : '<span class="dot" style="background:var(--no)"></span>ушёл');
+      return sep + `<div class="log"><b>${esc(l.name)}</b> — ${what}<span class="lm">${d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })} · отметил: ${esc(l.byName)}</span></div>`;
+    }).join('');
+  }, () => {})];
 }
 
 // ---------- шапка, вкладки ----------
@@ -627,7 +570,7 @@ $('people').onclick = async e => {
   try { if (navigator.vibrate) navigator.vibrate(30); } catch (x) {}
   const present = !p.present, batch = db.batch();
   batch.update(db.collection('people').doc(p.id), { present, ts: TS(), by: me.name, note: present ? '' : (p.note || '') });
-  batch.set(db.collection('logs').doc(), { personId: p.id, name: p.name, present, ts: TS(), exp: logExp(), byUid: me.uid, byName: me.name });
+  batch.set(db.collection('logs').doc(), { personId: p.id, name: p.name, present, ts: TS(), byUid: me.uid, byName: me.name });
   try { await batch.commit(); } catch (err) { alert('Не удалось сохранить: ' + err.message); }
 };
 $('people').addEventListener('contextmenu', e => { if (!isAdmin()) return; const w = e.target.closest('.pw[data-pid]'); if (!w) return; e.preventDefault(); openCustom(w.dataset.pid); });
@@ -641,7 +584,7 @@ function openNote(id){
     { label: 'Сохранить', fn: async () => {
       const text = $('nmi').value.trim().slice(0, 120), b = db.batch();
       b.update(db.collection('people').doc(p.id), { note: text });
-      b.set(db.collection('logs').doc(), { personId: p.id, name: p.name, kind: 'note', note: text, present: !!p.present, ts: TS(), exp: logExp(), byUid: me.uid, byName: me.name });
+      b.set(db.collection('logs').doc(), { personId: p.id, name: p.name, kind: 'note', note: text, present: !!p.present, ts: TS(), byUid: me.uid, byName: me.name });
       await b.commit();
     } }
   ]);
@@ -651,18 +594,30 @@ function openNote(id){
 // ---------- информация о человеке ----------
 const FIELDS = [['fio', 'ФИО'], ['rank', 'Звание'], ['position', 'Должность'], ['phone', 'Телефон'], ['info', 'Дополнительно']];
 const telHref = s => 'tel:' + String(s).replace(/[^\d+]/g, '');
+const GROUPS = { all: 'Отдел', north: 'Северяне', drivers: 'Водители' };
+let igrp = 'all';
+const inG = (p, g) => g === 'all' || (Array.isArray(p.groups) && p.groups.includes(g));
+const go4Html = p => p.go4 === true ? '<b style="color:var(--ok)">Да</b>' : p.go4 === false ? '<b style="color:var(--no)">Нет</b>' : '<span class="empty">—</span>';
 function infoRows(p){
-  return FIELDS.map(([k, n]) => `<dt>${n}</dt><dd>${p[k] ? (k === 'phone' ? `<a href="${telHref(p[k])}">${esc(p[k])}</a>` : esc(p[k])) : '<span class="empty">—</span>'}</dd>`).join('');
+  const north = inG(p, 'north') ? `<dt>Пускать на 4</dt><dd>${go4Html(p)}</dd><dt>Причина пропуска</dt><dd>${p.skip ? esc(p.skip) : '<span class="empty">—</span>'}</dd>` : '';
+  return north + FIELDS.map(([k, n]) => `<dt>${n}</dt><dd>${p[k] ? (k === 'phone' ? `<a href="${telHref(p[k])}">${esc(p[k])}</a>` : esc(p[k])) : '<span class="empty">—</span>'}</dd>`).join('');
 }
 function renderInfo(){
   if (!peopleLoaded) return;
   const q = ($('iq').value || '').trim().toLowerCase();
-  const list = sortedPeople().filter(p => !q || [p.name, p.fio, p.rank, p.position, p.phone, p.info].join(' ').toLowerCase().includes(q));
-  $('ihint').textContent = isAdmin() ? 'Данные — кнопкой «Изменить», цвет карточки — палитрой. Звание, должность и телефон сразу появятся в карточке на вкладке «Список».' : '';
-  $('infolist').innerHTML = list.map(p => `<div class="icard"><h3><span>${esc(p.name)}</span>${isAdmin() ? `<button class="ghost sm" data-clr="${p.id}" title="Цвет карточки" aria-label="Цвет карточки">${I('palette')}</button><button class="ghost sm" data-edit="${p.id}">${I('edit')} Изменить</button>` : ''}</h3><dl class="kv">${infoRows(p)}</dl></div>`).join('') || '<div class="box cnt">Ничего не найдено</div>';
+  $('igrp').innerHTML = Object.entries(GROUPS).map(([k, n]) => `<button data-g="${k}" class="${k === igrp ? 'on' : ''}">${n}<small>${people.filter(p => inG(p, k)).length}</small></button>`).join('');
+  const list = sortedPeople().filter(p => inG(p, igrp) && (!q || [p.name, p.fio, p.rank, p.position, p.phone, p.info, p.skip].join(' ').toLowerCase().includes(q)));
+  $('igadd').classList.toggle('hide', !(isAdmin() && igrp !== 'all'));
+  $('igadd').textContent = `+ Добавить в «${GROUPS[igrp]}»`;
+  $('ihint').textContent = isAdmin() ? (igrp === 'all' ? 'Данные — кнопкой «Изменить», цвет карточки — палитрой. Во вкладки «Северяне» и «Водители» человека можно добавить кнопкой «Изменить» или прямо во вкладке.' : 'Здесь только люди из этой вкладки. «Убрать» не удаляет человека из списка отдела.') : '';
+  const tags = p => (inG(p, 'north') ? '<span class="tag nr">Северянин</span>' : '') + (inG(p, 'drivers') ? '<span class="tag dr">Водитель</span>' : '');
+  const empty = (q || igrp === 'all') ? 'Ничего не найдено' : `В «${GROUPS[igrp]}» пока никого.${isAdmin() ? ' Нажмите «Добавить».' : ''}`;
+  $('infolist').innerHTML = list.map(p => `<div class="icard"><h3><span>${esc(p.name)} ${igrp === 'all' ? tags(p) : ''}</span>${isAdmin() ? `<button class="ghost sm" data-clr="${p.id}" title="Цвет карточки" aria-label="Цвет карточки">${I('palette')}</button><button class="ghost sm" data-edit="${p.id}">${I('edit')} Изменить</button>${igrp !== 'all' ? `<button class="ghost sm danger" data-rmg="${p.id}">Убрать</button>` : ''}` : ''}</h3><dl class="kv">${infoRows(p)}</dl></div>`).join('') || `<div class="box cnt">${empty}</div>`;
 }
+$('igrp').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { igrp = b.dataset.g; renderInfo(); } };
+$('igadd').onclick = () => openAddGroup();
 $('iq').addEventListener('input', renderInfo);
-$('infolist').onclick = e => { const c = e.target.closest('[data-clr]'); if (c) { openCustom(c.dataset.clr); return; } const b = e.target.closest('[data-edit]'); if (b) openEdit(b.dataset.edit); };
+$('infolist').onclick = e => { const c = e.target.closest('[data-clr]'); if (c) { openCustom(c.dataset.clr); return; } const r = e.target.closest('[data-rmg]'); if (r) { removeFromGroup(r.dataset.rmg); return; } const b = e.target.closest('[data-edit]'); if (b) openEdit(b.dataset.edit); };
 function openInfo(id){
   const p = people.find(x => x.id === id); if (!p) return;
   const acts = [{ label: 'Закрыть', cls: 'ghost' }];
@@ -672,14 +627,60 @@ function openInfo(id){
 function openEdit(id){
   const p = people.find(x => x.id === id); if (!isAdmin() || !p) return;
   const inp = (k, label, ph) => `<label class="f">${label}</label><input id="e_${k}" value="${esc(p[k] || '')}" placeholder="${ph || ''}" autocomplete="off">`;
-  dlg('Информация', `${inp('name', 'Имя в списке (коротко)', 'Иванов И.И.')}${inp('fio', 'ФИО полностью', 'Иванов Иван Иванович')}${inp('rank', 'Звание')}${inp('position', 'Должность')}${inp('phone', 'Телефон', '+7 ...')}<label class="f">Дополнительно</label><textarea id="e_info" placeholder="Любая нужная информация">${esc(p.info || '')}</textarea>`, [
+  const north = inG(p, 'north'), drv = inG(p, 'drivers');
+  const go4v = p.go4 === true ? '1' : p.go4 === false ? '0' : '';
+  dlg('Информация', `${inp('name', 'Имя в списке (коротко)', 'Иванов И.И.')}${inp('fio', 'ФИО полностью', 'Иванов Иван Иванович')}${inp('rank', 'Звание')}${inp('position', 'Должность')}${inp('phone', 'Телефон', '+7 ...')}<label class="f">Дополнительно</label><textarea id="e_info" placeholder="Любая нужная информация">${esc(p.info || '')}</textarea>
+    <label class="f">Вкладки</label>
+    <label class="ck"><input type="checkbox" id="e_gn" ${north ? 'checked' : ''}> Северянин</label>
+    <label class="ck"><input type="checkbox" id="e_gd" ${drv ? 'checked' : ''}> Водитель</label>
+    <div id="e_north" class="${north ? '' : 'hide'}"><label class="f">Пускать на 4</label><select id="e_go4"><option value="" ${go4v === '' ? 'selected' : ''}>Не указано</option><option value="1" ${go4v === '1' ? 'selected' : ''}>Да</option><option value="0" ${go4v === '0' ? 'selected' : ''}>Нет</option></select>
+    <label class="f">Причина пропуска</label><textarea id="e_skip" style="min-height:60px" placeholder="Например: больничный, командировка">${esc(p.skip || '')}</textarea></div>`, [
     { label: 'Сбросить отметку', cls: 'ghost', fn: async () => { await db.collection('people').doc(id).update({ ts: null, by: '' }); } },
     { label: 'Отмена', cls: 'ghost' },
     { label: 'Сохранить', fn: async () => {
       const v = k => $('e_' + k).value.trim(), name = v('name');
       if (!name) { toast('Укажите имя в списке'); return false; }
-      await db.collection('people').doc(id).update({ name, fio: v('fio'), rank: v('rank'), position: v('position'), phone: v('phone'), info: v('info') });
+      const groups = (Array.isArray(p.groups) ? p.groups : []).filter(g => g !== 'north' && g !== 'drivers');
+      const isN = $('e_gn').checked; if (isN) groups.push('north'); if ($('e_gd').checked) groups.push('drivers');
+      const upd = { name, fio: v('fio'), rank: v('rank'), position: v('position'), phone: v('phone'), info: v('info'), groups };
+      if (isN) { const g4 = $('e_go4').value; upd.go4 = g4 === '' ? null : g4 === '1'; upd.skip = v('skip'); }
+      await db.collection('people').doc(id).update(upd);
     } }
+  ]);
+  $('e_gn').onchange = () => $('e_north').classList.toggle('hide', !$('e_gn').checked);
+}
+
+// ---------- вкладки «Северяне» / «Водители»: добавить и убрать ----------
+function openAddGroup(){
+  if (!isAdmin() || igrp === 'all') return;
+  const g = igrp, cand = sortedPeople().filter(p => !inG(p, g)), sel = new Set();
+  const draw = () => {
+    const q = ($('ag_q').value || '').trim().toLowerCase();
+    const l = cand.filter(p => !q || p.name.toLowerCase().includes(q));
+    $('ag_list').innerHTML = l.map(p => `<label class="ck"><input type="checkbox" value="${p.id}" ${sel.has(p.id) ? 'checked' : ''}> ${esc(p.name)}</label>`).join('') || `<div class="cnt">${cand.length ? 'Никого не найдено' : 'Все уже добавлены'}</div>`;
+  };
+  dlg(`Добавить в «${GROUPS[g]}»`, `<label class="f">Из списка отдела</label><input id="ag_q" placeholder="Поиск" autocomplete="off"><div id="ag_list" style="max-height:34vh;overflow:auto;margin-top:6px"></div>
+    <label class="f">Новые люди (через запятую или с новой строки)</label><textarea id="ag_new" style="min-height:60px" placeholder="Фамилии"></textarea>`, [
+    { label: 'Отмена', cls: 'ghost' },
+    { label: 'Добавить', fn: async () => {
+      const names = $('ag_new').value.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
+      if (!sel.size && !names.length) { toast('Никого не выбрано'); return false; }
+      const b = db.batch(), AU = firebase.firestore.FieldValue.arrayUnion;
+      sel.forEach(pid => b.update(db.collection('people').doc(pid), { groups: AU(g) }));
+      names.forEach(n => b.set(db.collection('people').doc(), { name: n, present: false, ts: null, by: '', groups: [g] }));
+      await b.commit(); toast('Добавлено: ' + (sel.size + names.length));
+    } }
+  ]);
+  draw();
+  $('ag_q').oninput = draw;
+  $('ag_list').onchange = e => { const c = e.target; if (c.type === 'checkbox') c.checked ? sel.add(c.value) : sel.delete(c.value); };
+}
+function removeFromGroup(id){
+  const p = people.find(x => x.id === id); if (!isAdmin() || !p) return;
+  const g = igrp; if (g === 'all') return;
+  dlg(`Убрать «${esc(p.name)}» из «${GROUPS[g]}»?`, '<p class="cnt" style="margin:8px 0 0">Человек останется в списке отдела.</p>', [
+    { label: 'Отмена', cls: 'ghost' },
+    { label: 'Убрать', fn: async () => { await db.collection('people').doc(id).update({ groups: firebase.firestore.FieldValue.arrayRemove(g) }); } }
   ]);
 }
 
@@ -762,14 +763,14 @@ function fitLayout(){
     for (let cols = 1; cols <= mc; cols++) {
       const rows = Math.ceil(n / cols);
       box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
-      box.style.gridTemplateRows = `repeat(${rows},max-content)`;
+      box.style.gridTemplateRows = `repeat(${rows},auto)`;
       if (box.scrollHeight <= H + 1) { fits = true; break; }
     }
   }
   box.style.overflowY = fits ? 'hidden' : 'auto';
 }
 addEventListener('resize', () => { try { fitLayout(); } catch (e) {} });
-try { const ro = new ResizeObserver(() => fitLayout()); ['cnt', 'bar2', 'tabs'].forEach(i => ro.observe($(i))); ro.observe(document.querySelector('header')); ro.observe($('net')); } catch (e) {}
+try { const ro = new ResizeObserver(() => fitLayout()); ['cnt', 'bar2', 'tabs'].forEach(i => ro.observe($(i))); ro.observe(document.querySelector('header')); } catch (e) {}
 
 // ---------- админка ----------
 function removeUser(u){
@@ -861,7 +862,7 @@ $('clr').onclick = async () => {
   const cut = new Date(Date.now() - d * 864e5);
   const s = await db.collection('logs').where('ts', '<', cut).get();
   for (let i = 0; i < s.docs.length; i += 400) { const b = db.batch(); s.docs.slice(i, i + 400).forEach(x => b.delete(x.ref)); await b.commit(); }
-  $('clrmsg').textContent = 'Удалено записей: ' + s.size; logAt = 0; loadLogs(false);
+  $('clrmsg').textContent = 'Удалено записей: ' + s.size;
 };
 
 mode(false);
